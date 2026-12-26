@@ -1,18 +1,675 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hemmul photography</title>
+  <meta name="description" content="hemmul photography — selected works from the Pacific Northwest, California coast, and night sky." />
+  <meta property="og:title" content="hemmul photography" />
+  <meta property="og:description" content="Selected photography by hemmul." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.hemmul.com/" />
+  <meta property="og:image" content="https://www.hemmul.com/assets/canopy.jpg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f4f0e8' stroke='%23524d44' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23524d44' stroke-width='2'/%3E%3C/svg%3E" />
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
 
-<script type="text/javascript">
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-function detectBrowser()
-{
-    var slashIndex = window.location.href.lastIndexOf("/");
-    var cropped = window.location.href.slice(0,slashIndex+1);
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ece8df;
+      color: #24221f;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    window.location.replace(cropped + "assets/player/KeynoteDHTMLPlayer.html");
-}
+    main {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100vh;
+      overflow: hidden;
+    }
 
-</script>
+    #lotus-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
 
-<body bgcolor="black" onload="detectBrowser()">
+    /* Accessible invisible link / button overlay synced to the center lotus for keyboard & screen readers */
+    #enter-link {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -53%);
+      width: min(64vw, 60vh, 360px);
+      height: min(64vw, 60vh, 360px);
+      border-radius: 9999px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      z-index: 10;
+      outline: none;
+    }
+    #enter-link:focus-visible {
+      outline: 2px solid #524d44;
+      outline-offset: 8px;
+    }
+
+    /* Subtle WCAG 2.2.2 Pause / Resume motion control tucked unobtrusively at bottom-left */
+    #motion-toggle {
+      position: fixed;
+      left: 22px;
+      bottom: 18px;
+      z-index: 20;
+      appearance: none;
+      border: 1px solid rgba(82, 77, 68, 0.22);
+      background: rgba(250, 248, 243, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #6b655b;
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    #motion-toggle:hover,
+    #motion-toggle:focus-visible {
+      color: #24221f;
+      border-color: rgba(82, 77, 68, 0.52);
+      background: rgba(255, 253, 249, 0.85);
+      outline: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">hemmul photography</h1>
+    <canvas id="lotus-canvas" aria-hidden="true"></canvas>
+    <a id="enter-link" href="/photography/" aria-label="Enter hemmul photography gallery"></a>
+    <button type="button" id="motion-toggle">Pause</button>
+  </main>
+
+  <script>
+    (function () {
+      const GALLERY_URL = '/photography/';
+      const canvas = document.getElementById('lotus-canvas');
+      const ctx = canvas.getContext('2d');
+      const enterLink = document.getElementById('enter-link');
+      const motionBtn = document.getElementById('motion-toggle');
+
+      // Load hero photograph (bundled locally for instant zero-latency load)
+      const heroImg = new Image();
+      heroImg.src = 'assets/canopy.jpg';
+
+      // Respect user reduced-motion preference initially (user can toggle Resume anytime)
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let motionPaused = prefersReduced;
+      motionBtn.textContent = motionPaused ? 'Play' : 'Pause';
+
+      // Breathing & proximity parameters:
+      // Baseline: calm, gentle respiration (0.22 Hz)
+      // Approaching center ("faster" mode): noticeably faster than baseline (0.68 Hz, yet graceful & unhurried)
+      // with a MUCH longer, deeper organic lotus breathing amplitude!
+      const REST_HZ = 0.22;
+      const HOVER_HZ = 0.68;
+      const BOUNCE_STRENGTH = 0.24;
+
+      // Two concentric counter-rotating axially-symmetric (C_12 outer + C_8 inner) porcelain lotus rings
+      const OUTER_RING = {
+        count: 12,
+        dir: 1,              // clockwise weave
+        swirl: 0.56,         // graceful tangential petal curvature (radians)
+        restMin: 0.52,
+        restMax: 0.68,       // gentle calm baseline excursion (0.16 span)
+        fastMin: 0.34,
+        fastMax: 0.90,       // deep, long amplitude when approaching center (0.56 span!)
+        lag: 0,
+        colors: ['#f8f4ec', '#e3ddd1', '#c7c0b2'],
+        rimStroke: 'rgba(64, 58, 49, 0.26)',
+        shadowTint: 'rgba(42, 36, 28, 0.24)'
+      };
+
+      const INNER_RING = {
+        count: 8,
+        dir: -1,             // counter-clockwise weave
+        swirl: 0.64,
+        restMin: 0.34,
+        restMax: 0.50,       // gentle calm baseline excursion (0.16 span)
+        fastMin: 0.22,
+        fastMax: 0.84,       // deep, long amplitude when approaching center (0.62 span!)
+        lag: 0.58,           // staggered botanical wave ripple behind outer ring
+        colors: ['#ffffff', '#f1ede5', '#d9d2c5'],
+        rimStroke: 'rgba(78, 72, 62, 0.22)',
+        shadowTint: 'rgba(46, 40, 31, 0.20)'
+      };
+
+      // Volumetric vapor particles condensing around italic "enter"
+      const VAPOR_PUFFS = Array.from({ length: 24 }, (_, i) => ({
+        seed: i * 1.79,
+        angle: (i / 24) * Math.PI * 2,
+        radius: 0.08 + (i % 7) * 0.082,
+        size: 0.17 + (i % 5) * 0.055,
+        speed: 0.42 + (i % 4) * 0.20,
+        drift: (i % 2 === 0 ? 1 : -1) * (0.24 + (i % 3) * 0.16)
+      }));
+
+      let cw = window.innerWidth;
+      let ch = window.innerHeight;
+      let dpr = Math.min(2, window.devicePixelRatio || 1);
+
+      let targetProx = 0;
+      let smoothProx = 0;
+      let phase = 0.45;
+      let vaporClock = 0;
+      let entering = false;
+      let bloomProgress = 0;
+      let navigated = false;
+      let lastTs = performance.now();
+
+      function syncSize() {
+        const nw = Math.max(320, window.innerWidth);
+        const nh = Math.max(320, window.innerHeight);
+        const ndpr = Math.min(2, window.devicePixelRatio || 1);
+        if (nw !== cw || nh !== ch || ndpr !== dpr || canvas.width !== Math.round(nw * ndpr)) {
+          cw = nw;
+          ch = nh;
+          dpr = ndpr;
+          canvas.width = Math.round(cw * dpr);
+          canvas.height = Math.round(ch * dpr);
+        }
+      }
+
+      function getGeometry() {
+        const cx = cw * 0.5;
+        const cy = ch * 0.475;
+        const outerR = Math.min(cw * 0.36, ch * 0.33, 210);
+        const wellR = outerR * 0.655;
+        return { cx, cy, outerR, wellR };
+      }
+
+      // Organic flower-breathing waveform with soft elastic bounce overshoot
+      function flowerWave(ph, bounceAmt) {
+        const base = 0.5 - 0.5 * Math.cos(ph);
+        const spring = Math.sin(ph * 2 - 0.68) * 0.16 * bounceAmt;
+        return Math.max(0, Math.min(1.06, base + spring));
+      }
+
+      function rotPt(x, y, a) {
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        return { x: x * c - y * s, y: x * s + y * c };
+      }
+
+      /**
+       * Renders a mathematically exact C_N axially-symmetric cyclically-interlocked petal ring.
+       * Every single petal s in [0..N-1] is an identical rotated copy: its leading edge L_s sits
+       * cleanly OVER petal (s-1), and its trailing side tucks cleanly UNDER petal (s+1) along L_{s+1}.
+       * No petal is ever fully above or below the others.
+       */
+      function drawSymmetricLotusRing(ring, cx, cy, wellR, openFactor) {
+        const N = ring.count;
+        const dir = ring.dir;
+        const step = (Math.PI * 2) / N;
+        const rOpen = Math.max(2, wellR * Math.min(1.14, openFactor));
+        const rOut = wellR * 1.18;
+        if (rOpen >= rOut - 1) return;
+
+        // Leading-edge curve L_0 in local frame (ray 0 points along -Y)
+        const swirl = ring.swirl * (1 - Math.min(1, openFactor) * 0.32);
+        const angOut = dir * swirl;
+        const midR = rOpen + (rOut - rOpen) * 0.46;
+        const midAng = dir * swirl * 0.40;
+
+        const P0 = { x: 0, y: -rOpen };
+        const P1 = { x: Math.sin(midAng) * midR, y: -Math.cos(midAng) * midR };
+        const P2 = { x: Math.sin(angOut) * rOut, y: -Math.cos(angOut) * rOut };
+
+        const aP0 = Math.atan2(P0.y, P0.x);
+        const aP2 = Math.atan2(P2.y, P2.x);
+
+        // Precompute the base wedge path helper in local rotated coordinates for sector s
+        function traceSectorWedge(s) {
+          const baseA = s * dir * step;
+          const nextA = (s + 1) * dir * step;
+          const p0a = rotPt(P0.x, P0.y, baseA);
+          const p1a = rotPt(P1.x, P1.y, baseA);
+          const p2a = rotPt(P2.x, P2.y, baseA);
+          const p0b = rotPt(P0.x, P0.y, nextA);
+          const p1b = rotPt(P1.x, P1.y, nextA);
+          const p2b = rotPt(P2.x, P2.y, nextA);
+
+          ctx.beginPath();
+          ctx.moveTo(p0a.x, p0a.y);
+          ctx.quadraticCurveTo(p1a.x, p1a.y, p2a.x, p2a.y);
+          ctx.arc(0, 0, rOut, aP2 + baseA, aP2 + nextA, dir < 0);
+          ctx.quadraticCurveTo(p1b.x, p1b.y, p0b.x, p0b.y);
+          ctx.arc(0, 0, rOpen, aP0 + nextA, aP0 + baseA, dir > 0);
+          ctx.closePath();
+          return { p0a, p1a, p2a, p0b, p1b, p2b, baseA, nextA };
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Subtle radially-symmetric underside shadow cast by this ring onto the layer beneath it
+        ctx.save();
+        const underShadow = ctx.createRadialGradient(0, 0, Math.max(0, rOpen - wellR * 0.14), 0, 0, rOpen + 2);
+        underShadow.addColorStop(0, 'rgba(34, 29, 22, 0)');
+        underShadow.addColorStop(1, 'rgba(34, 29, 22, 0.22)');
+        ctx.fillStyle = underShadow;
+        ctx.beginPath();
+        ctx.arc(0, 0, rOpen + 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Pass 1: Fill every sector W_s identically with its rotated porcelain gradient + cyclic occlusion shadow
+        for (let s = 0; s < N; s++) {
+          ctx.save();
+          const { p0a, p1a, p2a, p0b, p1b, p2b, baseA } = traceSectorWedge(s);
+
+          // Rotated local gradient from bright leading edge L_s -> warm shaded trailing tuck under L_{s+1}
+          const gStart = rotPt(P1.x, P1.y, baseA);
+          const gEnd = rotPt(P1.x, P1.y, baseA + dir * step * 1.15);
+          const grad = ctx.createLinearGradient(gStart.x, gStart.y, gEnd.x, gEnd.y);
+          grad.addColorStop(0, ring.colors[0]);
+          grad.addColorStop(0.58, ring.colors[1]);
+          grad.addColorStop(1, ring.colors[2]);
+
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Tiny seam-sealing stroke of petal's own mid-tone so anti-aliased adjacent sectors have zero hairline gap
+          ctx.strokeStyle = ring.colors[1];
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+
+          // Clip strictly inside W_s to cast the soft shadow of overlapping neighbor petal (s+1) onto petal s
+          ctx.clip();
+          ctx.save();
+          ctx.strokeStyle = ring.shadowTint;
+          ctx.lineWidth = 3.2;
+          ctx.shadowColor = ring.shadowTint;
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.moveTo(p0b.x, p0b.y);
+          ctx.quadraticCurveTo(p1b.x, p1b.y, p2b.x, p2b.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Subtle luminous ceramic specular bevel along the exposed leading edge L_s
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(p0a.x, p0a.y);
+          ctx.quadraticCurveTo(p1a.x, p1a.y, p2a.x, p2a.y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        // Pass 2: Delicate symmetric ceramic edge hairlines along every leading edge L_s & inner petal rim
+        ctx.strokeStyle = ring.rimStroke;
+        ctx.lineWidth = 0.95;
+        for (let s = 0; s < N; s++) {
+          const baseA = s * dir * step;
+          const p0a = rotPt(P0.x, P0.y, baseA);
+          const p1a = rotPt(P1.x, P1.y, baseA);
+          const p2a = rotPt(P2.x, P2.y, baseA);
+          ctx.beginPath();
+          ctx.moveTo(p0a.x, p0a.y);
+          ctx.quadraticCurveTo(p1a.x, p1a.y, p2a.x, p2a.y);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, rOpen, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Curved engraved bezel typography
+      function drawArcText(text, cx, cy, radius, bottom, font, fillStyle, trackingRad) {
+        ctx.save();
+        ctx.font = font;
+        ctx.fillStyle = fillStyle;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const chars = text.split('');
+        const totalAngle = (chars.length - 1) * trackingRad;
+        const startAngle = bottom ? (Math.PI / 2 + totalAngle / 2) : (-Math.PI / 2 - totalAngle / 2);
+        for (let i = 0; i < chars.length; i++) {
+          const a = bottom ? (startAngle - i * trackingRad) : (startAngle + i * trackingRad);
+          ctx.save();
+          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+          ctx.rotate(bottom ? (a - Math.PI / 2) : (a + Math.PI / 2));
+          ctx.fillText(chars[i], 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // Pointer proximity tracking across entire viewport
+      window.addEventListener('pointermove', (e) => {
+        if (entering) return;
+        const { cx, cy, outerR } = getGeometry();
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        const farR = Math.max(outerR * 2.4, 380);
+        const nearR = outerR * 0.22;
+        const raw = 1 - Math.max(0, Math.min(1, (dist - nearR) / (farR - nearR)));
+        targetProx = raw * raw * (3 - 2 * raw);
+      });
+
+      document.addEventListener('pointerleave', () => {
+        if (!entering) targetProx = 0;
+      });
+
+      // Keyboard focus also wakes up the vapor & gentle bloom
+      enterLink.addEventListener('focus', () => { targetProx = 0.92; });
+      enterLink.addEventListener('blur', () => { if (!entering) targetProx = 0; });
+
+      // Blossom transition on click -> navigate cleanly to /photography/
+      enterLink.addEventListener('click', (e) => {
+        if (motionPaused) return; // Instant native navigation when motion is paused
+        e.preventDefault();
+        if (entering) return;
+        entering = true;
+      });
+
+      motionBtn.addEventListener('click', () => {
+        motionPaused = !motionPaused;
+        motionBtn.textContent = motionPaused ? 'Play' : 'Pause';
+      });
+
+      // Main 60fps animation loop
+      function render(now) {
+        syncSize();
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        const { cx, cy, outerR, wellR } = getGeometry();
+
+        // Smooth proximity interpolation
+        smoothProx += (targetProx - smoothProx) * Math.min(1, dt * 5.2);
+
+        // Phase-integrated smooth pace acceleration: 0.22 Hz resting -> 0.68 Hz near center
+        const hz = REST_HZ + (HOVER_HZ - REST_HZ) * Math.pow(smoothProx, 1.15);
+
+        if (!motionPaused) {
+          phase += dt * hz * Math.PI * 2;
+          vaporClock += dt * (0.95 + smoothProx * 1.4);
+        }
+
+        if (entering) {
+          bloomProgress = Math.min(1, bloomProgress + dt * 2.2);
+          if (bloomProgress >= 0.96 && !navigated) {
+            navigated = true;
+            window.location.href = GALLERY_URL;
+          }
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 1. Sunlit Alabaster Stone Backdrop
+        const bgGrad = ctx.createRadialGradient(cx, cy * 0.92, outerR * 0.15, cx, cy, Math.max(cw, ch) * 0.88);
+        bgGrad.addColorStop(0, '#fbf9f5');
+        bgGrad.addColorStop(0.68, '#ebe6dd');
+        bgGrad.addColorStop(1, '#ded8cc');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Subtle top framing labels
+        ctx.font = '500 11px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillStyle = '#787267';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('H E M M U L . C O M', 24, 20);
+        if (cw > 520) {
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = '#8b8478';
+          ctx.textAlign = 'right';
+          ctx.fillText('SONY α7R II · 68 FRAMES', cw - 24, 20);
+        }
+
+        // 2. Sculpted Matte Alabaster Outer Porcelain Bezel
+        ctx.save();
+        ctx.shadowColor = 'rgba(42, 36, 28, 0.16)';
+        ctx.shadowBlur = 52;
+        ctx.shadowOffsetX = 16;
+        ctx.shadowOffsetY = 24;
+        const bezelGrad = ctx.createRadialGradient(cx - outerR * 0.30, cy - outerR * 0.32, outerR * 0.08, cx, cy, outerR);
+        bezelGrad.addColorStop(0, '#ffffff');
+        bezelGrad.addColorStop(0.62, '#eeeae1');
+        bezelGrad.addColorStop(1, '#d5cfc3');
+        ctx.fillStyle = bezelGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Delicate concentric ceramic rim hairlines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR - 1, Math.PI * 0.88, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(45, 40, 32, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR * 0.955, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, wellR + 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Engraved "HEMMUL PHOTOGRAPHY" along top porcelain ring & lens spec along bottom
+        const textR = (outerR + wellR) * 0.504;
+        const ringFontPx = Math.max(8.5, outerR * 0.06);
+        drawArcText('HEMMUL PHOTOGRAPHY', cx, cy, textR, false, `500 ${ringFontPx.toFixed(1)}px "Helvetica Neue", sans-serif`, '#524d44', 0.095);
+        drawArcText('FE 90MM · 1:2.8 · 68', cx, cy, textR + 2, true, `${(ringFontPx * 0.86).toFixed(1)}px ui-monospace, Menlo, monospace`, '#8a8377', 0.082);
+
+        // 3. Recessed Inner Aperture Well (clipped circle)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, wellR, 0, Math.PI * 2);
+        ctx.clip();
+
+        ctx.fillStyle = '#d5cfc3';
+        ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
+
+        // Compute breathing openings for outer 12 & inner 8 rings:
+        // Longer amplitude in faster/approaching mode!
+        const bAmt = BOUNCE_STRENGTH * (1 + smoothProx * 0.55);
+        const wOuter = motionPaused ? 0.55 : flowerWave(phase - OUTER_RING.lag, bAmt);
+        const wInner = motionPaused ? 0.55 : flowerWave(phase - INNER_RING.lag, bAmt);
+
+        const oMin = OUTER_RING.restMin + (OUTER_RING.fastMin - OUTER_RING.restMin) * smoothProx;
+        const oMax = OUTER_RING.restMax + (OUTER_RING.fastMax - OUTER_RING.restMax) * smoothProx;
+        const iMin = INNER_RING.restMin + (INNER_RING.fastMin - INNER_RING.restMin) * smoothProx;
+        const iMax = INNER_RING.restMax + (INNER_RING.fastMax - INNER_RING.restMax) * smoothProx;
+
+        let outerOpen = oMin + wOuter * (oMax - oMin);
+        let innerOpen = iMin + wInner * (iMax - iMin);
+
+        if (entering) {
+          const easeOut = 1 - Math.pow(1 - bloomProgress, 3);
+          outerOpen = outerOpen + (1.22 - outerOpen) * easeOut;
+          innerOpen = innerOpen + (1.22 - innerOpen) * easeOut;
+        }
+
+        // Draw real hero photograph inside core with subtle synchronized breathing scale
+        if (heroImg.complete && heroImg.naturalWidth > 0) {
+          const aspect = heroImg.naturalWidth / heroImg.naturalHeight;
+          const zoom = 1.03 + innerOpen * 0.09;
+          const base = wellR * 2 * zoom;
+          let dw = base, dh = base;
+          if (aspect > 1) dw = base * aspect;
+          else dh = base / aspect;
+          ctx.drawImage(heroImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        }
+
+        // Soft contrast mist vignette beneath vapor "enter"
+        const vRaw = Math.max(0, Math.min(1, (smoothProx - 0.16) / 0.72));
+        const vEase = vRaw * vRaw * (3 - 2 * vRaw);
+        if (vEase > 0.01 && !entering) {
+          const vig = ctx.createRadialGradient(cx, cy, 0, cx, cy, wellR);
+          vig.addColorStop(0, `rgba(22, 20, 17, ${(0.36 * vEase).toFixed(3)})`);
+          vig.addColorStop(0.65, `rgba(22, 20, 17, ${(0.12 * vEase).toFixed(3)})`);
+          vig.addColorStop(1, 'rgba(22, 20, 17, 0)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
+        }
+
+        // 4. Inner 8-Petal Counter-Rotating Axially-Symmetric Lotus Ring (C_8)
+        drawSymmetricLotusRing(INNER_RING, cx, cy, wellR, innerOpen);
+
+        // 5. Outer 12-Petal Axially-Symmetric Porcelain Crown Ring (C_12)
+        drawSymmetricLotusRing(OUTER_RING, cx, cy, wellR, outerOpen);
+
+        // 6. Volumetric Vapor Plumes & Condensing Italic "enter"
+        if (vEase > 0.015 && !entering) {
+          ctx.save();
+          for (const puff of VAPOR_PUFFS) {
+            const t = (vaporClock * puff.speed + puff.seed) % 3.4;
+            const life = Math.sin((t / 3.4) * Math.PI);
+            const riseY = (0.34 - t * 0.21) * wellR;
+            const swayX = Math.sin(vaporClock * 0.85 + puff.seed) * wellR * 0.11 * puff.drift;
+            const px = cx + Math.cos(puff.angle) * puff.radius * wellR + swayX;
+            const py = cy + Math.sin(puff.angle) * puff.radius * wellR * 0.55 + riseY;
+            const pr = wellR * puff.size * (0.76 + vEase * 0.44);
+            const alpha = life * vEase * 0.20;
+            if (alpha > 0.005) {
+              const g = ctx.createRadialGradient(px, py, 0, px, py, pr);
+              g.addColorStop(0, `rgba(255, 254, 250, ${alpha.toFixed(3)})`);
+              g.addColorStop(0.6, `rgba(255, 254, 250, ${(alpha * 0.44).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(255, 254, 250, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(px, py, pr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          const driftY = (1 - vEase) * 14 + Math.sin(vaporClock * 1.1) * (1.8 + (1 - vEase) * 2.4);
+          const driftX = Math.cos(vaporClock * 0.78) * (1.1 + (1 - vEase) * 1.8);
+          const wordSize = Math.max(18, wellR * 0.25);
+          const fontStr = `italic 400 ${wordSize.toFixed(1)}px "Iowan Old Style", "Palatino Linotype", Georgia, serif`;
+          const trackingPx = 3.0 + vEase * 3.4;
+
+          const drawVaporWord = (x, y, alpha, blurPx, shadowBlurPx) => {
+            ctx.save();
+            ctx.font = fontStr;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if ('filter' in ctx && blurPx > 0.2) {
+              ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+            }
+            ctx.fillStyle = `rgba(255, 254, 250, ${alpha.toFixed(3)})`;
+            ctx.shadowColor = `rgba(26, 23, 19, ${(alpha * 0.65).toFixed(3)})`;
+            ctx.shadowBlur = shadowBlurPx;
+            const letters = 'enter'.split('');
+            const widths = letters.map((ch) => ctx.measureText(ch).width);
+            const totalW = widths.reduce((a, b) => a + b, 0) + trackingPx * (letters.length - 1);
+            let curX = x - totalW / 2;
+            for (let i = 0; i < letters.length; i++) {
+              const lx = curX + widths[i] / 2;
+              const microY = Math.sin(vaporClock * 1.5 + i * 0.9) * (1 - vEase * 0.65) * 2.0;
+              ctx.fillText(letters[i], lx, y + microY);
+              curX += widths[i] + trackingPx;
+            }
+            ctx.restore();
+          };
+
+          drawVaporWord(cx - driftX * 1.3, cy + driftY - 4.5, vEase * 0.42, (1 - vEase) * 8 + 4.2, 18);
+          drawVaporWord(cx + driftX, cy + driftY, vEase * 0.96, (1 - vEase) * 5.2 + 0.3, 12);
+          ctx.restore();
+        }
+
+        // Subtle recessed inner well shadow & optical glass glint
+        const wellShadow = ctx.createRadialGradient(cx, cy, wellR * 0.78, cx, cy, wellR);
+        wellShadow.addColorStop(0, 'rgba(34, 30, 24, 0)');
+        wellShadow.addColorStop(1, 'rgba(34, 30, 24, 0.22)');
+        ctx.fillStyle = wellShadow;
+        ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, wellR * 0.82, -Math.PI * 0.82, -Math.PI * 0.34);
+        ctx.stroke();
+
+        ctx.restore(); // End inner aperture well clip
+
+        // Hairline bezel ring around well
+        ctx.strokeStyle = 'rgba(176, 169, 156, 0.82)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, wellR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 7. Quiet Editorial Wordmark Below Lotus
+        const titleY = cy + outerR + Math.min(46, Math.max(30, (ch - (cy + outerR)) * 0.38));
+        ctx.font = '500 13.5px "Helvetica Neue", Arial, sans-serif';
+        ctx.fillStyle = '#25231f';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('H E M M U L   P H O T O G R A P H Y', cx, titleY);
+
+        // Blossom veil transition into the dark Multiverse gallery (#242629)
+        if (entering && bloomProgress > 0) {
+          const maxR = Math.hypot(cw, ch);
+          const curR = wellR * 0.4 + bloomProgress * maxR * 1.15;
+          const veil = ctx.createRadialGradient(cx, cy, curR * 0.2, cx, cy, curR);
+          veil.addColorStop(0, `rgba(36, 38, 41, ${Math.min(1, bloomProgress * 1.25).toFixed(3)})`);
+          veil.addColorStop(0.68, `rgba(235, 230, 221, ${(0.92 * Math.min(1, bloomProgress * 1.3)).toFixed(3)})`);
+          veil.addColorStop(1, 'rgba(235, 230, 221, 0)');
+          ctx.fillStyle = veil;
+          ctx.beginPath();
+          ctx.arc(cx, cy, curR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
 </body>
-
 </html>
