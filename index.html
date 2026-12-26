@@ -339,22 +339,6 @@
         ctx.save();
         ctx.translate(cx, cy);
 
-        // Soft radially-symmetric overhang shadow cast by this ring onto the recessed tier below
-        if (approxOpenR < wellR * 1.04) {
-          ctx.save();
-          const shadowSpan = wellR * (ring.underShadowWidth || 0.16);
-          const rEdge = Math.max(4, approxOpenR);
-          const underShadow = ctx.createRadialGradient(0, 0, Math.max(0, rEdge - shadowSpan), 0, 0, rEdge + 4);
-          underShadow.addColorStop(0, 'rgba(26, 21, 15, 0)');
-          underShadow.addColorStop(0.66, `rgba(26, 21, 15, ${((ring.underShadowAlpha || 0.24) * 0.45).toFixed(3)})`);
-          underShadow.addColorStop(1, `rgba(26, 21, 15, ${(ring.underShadowAlpha || 0.24).toFixed(3)})`);
-          ctx.fillStyle = underShadow;
-          ctx.beginPath();
-          ctx.arc(0, 0, rEdge + 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
         // Pass 1: Draw all N rigid blades in order 0..N-1
         for (let s = 0; s < N; s++) {
           drawSingleBlade(s);
