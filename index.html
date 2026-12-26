@@ -144,39 +144,51 @@
       const HOVER_HZ = 0.68;
       const BOUNCE_STRENGTH = 0.24;
 
-      // Two concentric counter-rotating axially-symmetric (C_18 outer + C_14 inner = 32 petals) porcelain lotus rings
+      // Two concentric counter-rotating rigid-body iris rings with exact C_N cyclic axial symmetry:
+      // Outer ring: 10 bolder sunlit alabaster blades pivoting clockwise around fixed barrel pins.
+      // Inner ring: 18 finer recessed darker-porcelain blades pivoting counter-clockwise underneath.
+      // Every blade has a FIXED rigid crescent shape (zero stretching/deformation) and rotates purely by pivot angle phi.
       const OUTER_RING = {
-        count: 18,
-        dir: 1,              // clockwise weave
-        swirl: 0.44,         // graceful tangential petal curvature (radians)
-        restMin: 0.52,
-        restMax: 0.68,       // gentle calm baseline excursion (0.16 span)
-        fastMin: 0.34,
-        fastMax: 0.90,       // deep, long amplitude when approaching center (0.56 span)
+        count: 10,
+        dir: 1,                  // clockwise pivot weave
+        pinR: 1.07,              // hinge pin pitch circle (in wellR units)
+        bladeLen: 1.54,          // fixed rigid crescent length
+        innerCurve: 0.08,        // gentle concave inner-edge arch
+        backDepth: 0.86,         // broad rear wing extending into barrel housing (no outer light leaks)
+        // Pivot angles in radians: smaller phi = wider open, larger phi = more closed
+        restOpenPhi: 0.56,       // calm baseline open
+        restClosedPhi: 0.78,     // calm baseline exhale
+        fastOpenPhi: 0.38,       // deep long-amplitude bloom near center (still visibly framed)
+        fastClosedPhi: 1.02,     // deep long-amplitude exhale near center
+        bloomPhi: 0.05,          // full open on click
         lag: 0,
-        colors: ['#faf7f1', '#e6e0d5', '#cbc4b6'],
-        rimStroke: 'rgba(64, 58, 49, 0.26)',
-        bevelStroke: 'rgba(255, 255, 255, 0.78)',
-        shadowTint: 'rgba(40, 34, 26, 0.26)',
-        underShadowAlpha: 0.38,
-        underShadowWidth: 0.20
+        colors: ['#fcfaf5', '#e7e1d6', '#cbc3b5'],
+        edgeStroke: 'rgba(66, 60, 50, 0.30)',
+        bevelStroke: 'rgba(255, 255, 255, 0.85)',
+        bladeShadow: 'rgba(38, 32, 24, 0.26)',
+        underShadowAlpha: 0.42,
+        underShadowWidth: 0.22
       };
 
       const INNER_RING = {
-        count: 14,
-        dir: -1,             // counter-clockwise weave
-        swirl: 0.48,
-        restMin: 0.34,
-        restMax: 0.50,       // gentle calm baseline excursion (0.16 span)
-        fastMin: 0.22,
-        fastMax: 0.84,       // deep, long amplitude when approaching center (0.62 span)
-        lag: 0.58,           // staggered botanical wave ripple behind outer ring
-        // Recessed deeper inside the lens barrel: darker warm-shaded porcelain for accurate depth lighting
-        colors: ['#d0c9bd', '#b0a798', '#898071'],
-        rimStroke: 'rgba(44, 38, 30, 0.34)',
-        bevelStroke: 'rgba(255, 252, 245, 0.28)',
-        shadowTint: 'rgba(26, 21, 15, 0.36)',
-        underShadowAlpha: 0.28,
+        count: 18,
+        dir: -1,                 // counter-clockwise pivot weave
+        pinR: 1.05,
+        bladeLen: 1.44,
+        innerCurve: 0.07,
+        backDepth: 0.84,
+        restOpenPhi: 0.80,       // calm baseline inner open
+        restClosedPhi: 1.02,     // calm baseline inner exhale
+        fastOpenPhi: 0.56,       // deep long-amplitude bloom near center
+        fastClosedPhi: 1.24,     // deep long-amplitude exhale near center
+        bloomPhi: 0.06,          // full open on click
+        lag: 0.58,               // staggered wave ripple behind outer ring
+        // Recessed deeper inside the lens barrel: darker warm-shaded porcelain for accurate studio lighting
+        colors: ['#cdc6ba', '#ada495', '#857c6d'],
+        edgeStroke: 'rgba(40, 34, 27, 0.38)',
+        bevelStroke: 'rgba(255, 252, 244, 0.28)',
+        bladeShadow: 'rgba(24, 19, 13, 0.38)',
+        underShadowAlpha: 0.30,
         underShadowWidth: 0.14
       };
 
@@ -238,132 +250,132 @@
       }
 
       /**
-       * Renders a mathematically exact C_N axially-symmetric cyclically-interlocked petal ring.
-       * Every single petal s in [0..N-1] is an identical rotated copy: its leading edge L_s sits
-       * cleanly OVER petal (s-1), and its trailing side tucks cleanly UNDER petal (s+1) along L_{s+1}.
-       * No petal is ever fully above or below the others.
+       * Renders a physically accurate rigid-body mechanical iris ring with exact C_N cyclic interlocking.
+       * Each blade s in [0..N-1] is an IDENTICAL, FIXED-SHAPE crescent plate pivoted around its own
+       * fixed barrel hinge pin at radius (ring.pinR * wellR), rotating rigidly by pivot angle `phi`.
+       *
+       * Cyclic interlocking (no blade fully on top or underneath):
+       *   Pass 1 draws blades 0..N-1 in order (every blade s sits over s-1, except wrap-around at 0).
+       *   Pass 2 clips strictly to the angular wrap-around sector covering blades 0..k-1 over N-k..N-1
+       *   and re-draws blades 0..k-1 in order, yielding 100% seamless C_N axial symmetry.
        */
-      function drawSymmetricLotusRing(ring, cx, cy, wellR, openFactor) {
+      function drawRigidIrisRing(ring, cx, cy, wellR, phi) {
         const N = ring.count;
         const dir = ring.dir;
         const step = (Math.PI * 2) / N;
-        const rOpen = Math.max(2, wellR * Math.min(1.14, openFactor));
-        const rOut = wellR * 1.18;
-        if (rOpen >= rOut - 1) return;
+        const Rpin = ring.pinR * wellR;
+        const L = ring.bladeLen * wellR;
+        const innerC = ring.innerCurve * wellR;
+        const backD = ring.backDepth * wellR;
 
-        // Leading-edge curve L_0 in local frame (ray 0 points along -Y)
-        const swirl = ring.swirl * (1 - Math.min(1, openFactor) * 0.32);
-        const angOut = dir * swirl;
-        const midR = rOpen + (rOut - rOpen) * 0.46;
-        const midAng = dir * swirl * 0.40;
+        // Compute approximate inner opening radius for the recessed overhang cast shadow
+        const approxOpenR = Math.max(0, Rpin * Math.cos(phi) - innerC * 0.65);
 
-        const P0 = { x: 0, y: -rOpen };
-        const P1 = { x: Math.sin(midAng) * midR, y: -Math.cos(midAng) * midR };
-        const P2 = { x: Math.sin(angOut) * rOut, y: -Math.cos(angOut) * rOut };
-
-        const aP0 = Math.atan2(P0.y, P0.x);
-        const aP2 = Math.atan2(P2.y, P2.x);
-
-        // Precompute the base wedge path helper in local rotated coordinates for sector s
-        function traceSectorWedge(s) {
-          const baseA = s * dir * step;
-          const nextA = (s + 1) * dir * step;
-          const p0a = rotPt(P0.x, P0.y, baseA);
-          const p1a = rotPt(P1.x, P1.y, baseA);
-          const p2a = rotPt(P2.x, P2.y, baseA);
-          const p0b = rotPt(P0.x, P0.y, nextA);
-          const p1b = rotPt(P1.x, P1.y, nextA);
-          const p2b = rotPt(P2.x, P2.y, nextA);
-
+        // Traces ONE fixed-shape rigid crescent blade in pin-local coordinates:
+        // Pin at (0,0), +X*dir = tangent along barrel, +Y = inward toward aperture center
+        function traceRigidBlade() {
+          const sx = dir;
           ctx.beginPath();
-          ctx.moveTo(p0a.x, p0a.y);
-          ctx.quadraticCurveTo(p1a.x, p1a.y, p2a.x, p2a.y);
-          ctx.arc(0, 0, rOut, aP2 + baseA, aP2 + nextA, dir < 0);
-          ctx.quadraticCurveTo(p1b.x, p1b.y, p0b.x, p0b.y);
-          ctx.arc(0, 0, rOpen, aP0 + nextA, aP0 + baseA, dir > 0);
+          // Start slightly behind pin hub on barrel side
+          ctx.moveTo(-sx * 0.10 * wellR, -0.14 * wellR);
+          // Smooth leading hub shoulder into the inner aperture-forming edge
+          ctx.quadraticCurveTo(-sx * 0.02 * wellR, -0.02 * wellR, 0, 0);
+          // Fixed rigid inner aperture-forming crescent edge (pin -> tip)
+          ctx.quadraticCurveTo(sx * L * 0.48, -innerC, sx * L, 0);
+          // Sweeping outer wing returning smoothly outside the barrel rim (zero outer gaps)
+          ctx.bezierCurveTo(
+            sx * L * 0.94, -backD * 0.56,
+            sx * L * 0.36, -backD,
+            -sx * 0.10 * wellR, -0.14 * wellR
+          );
           ctx.closePath();
-          return { p0a, p1a, p2a, p0b, p1b, p2b, baseA, nextA };
+        }
+
+        function drawSingleBlade(s) {
+          const theta = s * dir * step;
+          ctx.save();
+          ctx.rotate(theta);
+          // Move to fixed barrel hinge pin at (0, -Rpin) and apply pure rigid rotation by `phi`
+          ctx.translate(0, -Rpin);
+          ctx.rotate(dir * phi);
+
+          // Cast realistic soft shadow onto the independent blade directly underneath
+          ctx.save();
+          ctx.shadowColor = ring.bladeShadow;
+          ctx.shadowBlur = 11;
+          ctx.shadowOffsetX = -dir * 2.4;
+          ctx.shadowOffsetY = 3.2;
+
+          // Porcelain body gradient anchored rigidly to the blade (rotates with the blade!)
+          const grad = ctx.createLinearGradient(0, 0, dir * L * 0.55, -backD * 0.72);
+          grad.addColorStop(0, ring.colors[0]);
+          grad.addColorStop(0.46, ring.colors[1]);
+          grad.addColorStop(1, ring.colors[2]);
+
+          traceRigidBlade();
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.restore();
+
+          // Subtle physical bevel & machined edge highlight along the rigid inner aperture edge
+          ctx.save();
+          ctx.strokeStyle = ring.bevelStroke;
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(dir * L * 0.48, -innerC, dir * L, 0);
+          ctx.stroke();
+
+          // Crisp hairline physical blade edge
+          ctx.strokeStyle = ring.edgeStroke;
+          ctx.lineWidth = 0.9;
+          traceRigidBlade();
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
         }
 
         ctx.save();
         ctx.translate(cx, cy);
 
-        // Radially-symmetric underside shadow cast by this ring onto the recessed layer beneath it
-        ctx.save();
-        const shadowSpan = wellR * (ring.underShadowWidth || 0.14);
-        const underShadow = ctx.createRadialGradient(0, 0, Math.max(0, rOpen - shadowSpan), 0, 0, rOpen + 2);
-        underShadow.addColorStop(0, 'rgba(28, 23, 17, 0)');
-        underShadow.addColorStop(0.68, `rgba(28, 23, 17, ${((ring.underShadowAlpha || 0.22) * 0.42).toFixed(3)})`);
-        underShadow.addColorStop(1, `rgba(28, 23, 17, ${(ring.underShadowAlpha || 0.22).toFixed(3)})`);
-        ctx.fillStyle = underShadow;
-        ctx.beginPath();
-        ctx.arc(0, 0, rOpen + 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Pass 1: Fill every sector W_s identically with its rotated porcelain gradient + cyclic occlusion shadow
-        for (let s = 0; s < N; s++) {
+        // Soft radially-symmetric overhang shadow cast by this ring onto the recessed tier below
+        if (approxOpenR < wellR * 1.04) {
           ctx.save();
-          const { p0a, p1a, p2a, p0b, p1b, p2b, baseA } = traceSectorWedge(s);
-
-          // Rotated local gradient from bright leading edge L_s -> warm shaded trailing tuck under L_{s+1}
-          const gStart = rotPt(P1.x, P1.y, baseA);
-          const gEnd = rotPt(P1.x, P1.y, baseA + dir * step * 1.15);
-          const grad = ctx.createLinearGradient(gStart.x, gStart.y, gEnd.x, gEnd.y);
-          grad.addColorStop(0, ring.colors[0]);
-          grad.addColorStop(0.58, ring.colors[1]);
-          grad.addColorStop(1, ring.colors[2]);
-
-          ctx.fillStyle = grad;
+          const shadowSpan = wellR * (ring.underShadowWidth || 0.16);
+          const rEdge = Math.max(4, approxOpenR);
+          const underShadow = ctx.createRadialGradient(0, 0, Math.max(0, rEdge - shadowSpan), 0, 0, rEdge + 4);
+          underShadow.addColorStop(0, 'rgba(26, 21, 15, 0)');
+          underShadow.addColorStop(0.66, `rgba(26, 21, 15, ${((ring.underShadowAlpha || 0.24) * 0.45).toFixed(3)})`);
+          underShadow.addColorStop(1, `rgba(26, 21, 15, ${(ring.underShadowAlpha || 0.24).toFixed(3)})`);
+          ctx.fillStyle = underShadow;
+          ctx.beginPath();
+          ctx.arc(0, 0, rEdge + 4, 0, Math.PI * 2);
           ctx.fill();
-
-          // Tiny seam-sealing stroke of petal's own mid-tone so anti-aliased adjacent sectors have zero hairline gap
-          ctx.strokeStyle = ring.colors[1];
-          ctx.lineWidth = 0.75;
-          ctx.stroke();
-
-          // Clip strictly inside W_s to cast the soft shadow of overlapping neighbor petal (s+1) onto petal s
-          ctx.clip();
-          ctx.save();
-          ctx.strokeStyle = ring.shadowTint;
-          ctx.lineWidth = 3.0;
-          ctx.shadowColor = ring.shadowTint;
-          ctx.shadowBlur = 8;
-          ctx.beginPath();
-          ctx.moveTo(p0b.x, p0b.y);
-          ctx.quadraticCurveTo(p1b.x, p1b.y, p2b.x, p2b.y);
-          ctx.stroke();
-          ctx.restore();
-
-          // Subtle luminous ceramic specular bevel along the exposed leading edge L_s (muted on recessed inner ring)
-          ctx.save();
-          ctx.strokeStyle = ring.bevelStroke || 'rgba(255, 255, 255, 0.72)';
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.moveTo(p0a.x, p0a.y);
-          ctx.quadraticCurveTo(p1a.x, p1a.y, p2a.x, p2a.y);
-          ctx.stroke();
-          ctx.restore();
-
           ctx.restore();
         }
 
-        // Pass 2: Delicate symmetric ceramic edge hairlines along every leading edge L_s & inner petal rim
-        ctx.strokeStyle = ring.rimStroke;
-        ctx.lineWidth = 0.95;
+        // Pass 1: Draw all N rigid blades in order 0..N-1
         for (let s = 0; s < N; s++) {
-          const baseA = s * dir * step;
-          const p0a = rotPt(P0.x, P0.y, baseA);
-          const p1a = rotPt(P1.x, P1.y, baseA);
-          const p2a = rotPt(P2.x, P2.y, baseA);
-          ctx.beginPath();
-          ctx.moveTo(p0a.x, p0a.y);
-          ctx.quadraticCurveTo(p1a.x, p1a.y, p2a.x, p2a.y);
-          ctx.stroke();
+          drawSingleBlade(s);
         }
+
+        // Pass 2: Seamless cyclic interlocking clip over the wrap-around zone
+        // Every blade sweeps at most ~125 deg in direction `dir`, so redrawing the first `k` blades
+        // clipped to the angular sector where blade 0..k-1 overlap N-k..N-1 fixes the wrap seam cleanly.
+        const k = Math.min(Math.floor(N / 2), Math.ceil((2.25) / step) + 1);
+        const startAng = -Math.PI / 2 - dir * 0.18;
+        const endAng = -Math.PI / 2 + dir * ((k - 1) * step + 0.04);
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, rOpen, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, wellR * 1.45, startAng, endAng, dir < 0);
+        ctx.closePath();
+        ctx.clip();
+        for (let s = 0; s < k; s++) {
+          drawSingleBlade(s);
+        }
+        ctx.restore();
 
         ctx.restore();
       }
@@ -520,30 +532,31 @@
         ctx.fillStyle = '#d5cfc3';
         ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
 
-        // Compute breathing openings for outer 12 & inner 8 rings:
-        // Longer amplitude in faster/approaching mode!
+        // Compute physical rigid-body pivot angles (smaller phi = wider open, larger phi = more closed)
+        // Longer, deeper breathing amplitude when approaching center!
         const bAmt = BOUNCE_STRENGTH * (1 + smoothProx * 0.55);
         const wOuter = motionPaused ? 0.55 : flowerWave(phase - OUTER_RING.lag, bAmt);
         const wInner = motionPaused ? 0.55 : flowerWave(phase - INNER_RING.lag, bAmt);
 
-        const oMin = OUTER_RING.restMin + (OUTER_RING.fastMin - OUTER_RING.restMin) * smoothProx;
-        const oMax = OUTER_RING.restMax + (OUTER_RING.fastMax - OUTER_RING.restMax) * smoothProx;
-        const iMin = INNER_RING.restMin + (INNER_RING.fastMin - INNER_RING.restMin) * smoothProx;
-        const iMax = INNER_RING.restMax + (INNER_RING.fastMax - INNER_RING.restMax) * smoothProx;
+        const oOpenPhi = OUTER_RING.restOpenPhi + (OUTER_RING.fastOpenPhi - OUTER_RING.restOpenPhi) * smoothProx;
+        const oClosedPhi = OUTER_RING.restClosedPhi + (OUTER_RING.fastClosedPhi - OUTER_RING.restClosedPhi) * smoothProx;
+        const iOpenPhi = INNER_RING.restOpenPhi + (INNER_RING.fastOpenPhi - INNER_RING.restOpenPhi) * smoothProx;
+        const iClosedPhi = INNER_RING.restClosedPhi + (INNER_RING.fastClosedPhi - INNER_RING.restClosedPhi) * smoothProx;
 
-        let outerOpen = oMin + wOuter * (oMax - oMin);
-        let innerOpen = iMin + wInner * (iMax - iMin);
+        // w = 1 -> openPhi, w = 0 -> closedPhi
+        let outerPhi = oClosedPhi + wOuter * (oOpenPhi - oClosedPhi);
+        let innerPhi = iClosedPhi + wInner * (iOpenPhi - iClosedPhi);
 
         if (entering) {
           const easeOut = 1 - Math.pow(1 - bloomProgress, 3);
-          outerOpen = outerOpen + (1.22 - outerOpen) * easeOut;
-          innerOpen = innerOpen + (1.22 - innerOpen) * easeOut;
+          outerPhi = outerPhi + (OUTER_RING.bloomPhi - outerPhi) * easeOut;
+          innerPhi = innerPhi + (INNER_RING.bloomPhi - innerPhi) * easeOut;
         }
 
         // Draw real hero photograph inside core with subtle synchronized breathing scale
         if (heroImg.complete && heroImg.naturalWidth > 0) {
           const aspect = heroImg.naturalWidth / heroImg.naturalHeight;
-          const zoom = 1.03 + innerOpen * 0.09;
+          const zoom = 1.03 + Math.cos(innerPhi) * 0.08;
           const base = wellR * 2 * zoom;
           let dw = base, dh = base;
           if (aspect > 1) dw = base * aspect;
@@ -563,11 +576,11 @@
           ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
         }
 
-        // 4. Inner 8-Petal Counter-Rotating Axially-Symmetric Lotus Ring (C_8)
-        drawSymmetricLotusRing(INNER_RING, cx, cy, wellR, innerOpen);
+        // 4. Inner 18-Blade Counter-Rotating Recessed Darker Rigid Iris Ring (C_18)
+        drawRigidIrisRing(INNER_RING, cx, cy, wellR, innerPhi);
 
-        // 5. Outer 12-Petal Axially-Symmetric Porcelain Crown Ring (C_12)
-        drawSymmetricLotusRing(OUTER_RING, cx, cy, wellR, outerOpen);
+        // 5. Outer 10-Blade Sunlit Porcelain Rigid Iris Ring (C_10)
+        drawRigidIrisRing(OUTER_RING, cx, cy, wellR, outerPhi);
 
         // 6. Volumetric Vapor Plumes & Condensing Italic "enter"
         if (vEase > 0.015 && !entering) {
