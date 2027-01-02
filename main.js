@@ -221,8 +221,8 @@
   function buildStreamlines(alphaRad) {
     const cl = 0.476;
     const inducedSlope = 0.055;
-    const xStartW = 0.120;
-    const xEndW = -0.105;
+    const xStartW = 0.55;
+    const xEndW = -0.55;
     const softPos = (t) => 0.5 * (t + Math.sqrt(t * t + 0.025));
     const out = [];
 
@@ -231,7 +231,7 @@
       const absY = Math.min(1, Math.abs(yf));
       const gy = yf * B2_HALF_SPAN;
       const isTip = Math.abs(yf) > 0.92;
-      const nSegs = isTip ? 64 : 38;
+      const nSegs = isTip ? 96 : 72;
       const sec = sampleB2Section(absY);
       const zLevels = isTip ? [0.002] : [-0.013, 0.014];
 
@@ -283,7 +283,7 @@
               const swirlSign = Math.sign(yf);
               const swirl = aftFrac * 10.5 * swirlSign;
               const ramp = Math.min(1, aftFrac * 1.45);
-              const rad = 0.0135 * ramp * ramp * (3 - 2 * ramp);
+              const rad = 0.0135 * ramp * ramp * (3 - 2 * ramp) * (1 + Math.min(0.65, aft * 0.75));
               zw += Math.cos(swirl) * rad;
               yw += Math.sin(swirl) * rad;
               vNorm += 0.22;
@@ -299,25 +299,164 @@
     return out;
   }
 
-  // Swiss Monograph tunnel palette, framed cleanly for a 1/3-width card
+  // Night-storm palette
   const SWISS = {
-    bg: '#f1efe9',
-    chamberEdge: [70, 66, 60],
-    chamberAlpha: 0.20,
-    floorAlpha: 0.11,
-    crease: [28, 26, 24],
-    creaseAlpha: 0.62,
-    flowSlow: [110, 114, 120],
-    flowFast: [217, 56, 30],
-    dartColor: [217, 56, 30],
-    flowAlphaUpper: 0.46,
-    flowAlphaLower: 0.22,
-    flowAlphaTip: 0.50,
+    bg: '#060a14',
+    crease: [22, 26, 36],
+    creaseAlpha: 0.70,
+    flowSlow: [130, 158, 200],
+    flowFast: [255, 92, 58],
+    dartColor: [255, 96, 62],
+    flowAlphaUpper: 0.56,
+    flowAlphaLower: 0.28,
+    flowAlphaTip: 0.62,
     theta: 0.60,
     phi: 0.94,
     radius: 0.365,
     fovDeg: 35,
   };
+
+  const STORM_CLOUDS = [
+    { x: 0.12, y: 0.12, rx: 0.28, ry: 0.065, speed: 0.005, layer: 'high', puffs: [[-0.3, 0, 0.7], [0, -0.1, 1.0], [0.35, 0.05, 0.65]] },
+    { x: 0.65, y: 0.10, rx: 0.32, ry: 0.07, speed: 0.004, layer: 'high', puffs: [[-0.35, 0.05, 0.75], [0.05, -0.08, 1.0], [0.4, 0.04, 0.6]] },
+    { x: 0.22, y: 0.26, rx: 0.22, ry: 0.10, speed: 0.011, layer: 'mid', puffs: [[-0.42, 0.14, 0.68], [-0.12, -0.12, 0.92], [0.22, -0.04, 0.85], [0.46, 0.16, 0.62]] },
+    { x: 0.58, y: 0.22, rx: 0.25, ry: 0.11, speed: 0.009, layer: 'mid', puffs: [[-0.45, 0.12, 0.7], [-0.08, -0.18, 1.0], [0.26, -0.06, 0.82], [0.48, 0.14, 0.64]] },
+    { x: 0.92, y: 0.29, rx: 0.21, ry: 0.095, speed: 0.012, layer: 'mid', puffs: [[-0.38, 0.1, 0.72], [0.0, -0.14, 0.96], [0.36, 0.12, 0.68]] },
+    { x: 0.08, y: 0.44, rx: 0.26, ry: 0.085, speed: 0.017, layer: 'low', puffs: [[-0.36, 0.08, 0.75], [0.02, -0.08, 0.95], [0.38, 0.06, 0.7]] },
+    { x: 0.46, y: 0.48, rx: 0.24, ry: 0.08, speed: 0.019, layer: 'low', puffs: [[-0.32, 0.06, 0.7], [0.05, -0.06, 0.9], [0.36, 0.08, 0.68]] },
+    { x: 0.80, y: 0.41, rx: 0.27, ry: 0.09, speed: 0.015, layer: 'low', puffs: [[-0.35, 0.08, 0.72], [0, -0.1, 0.98], [0.35, 0.05, 0.7]] },
+  ];
+
+  function getLightningState(t, isPaused) {
+    if (isPaused) {
+      return { flash: 0.22, boltAlpha: 0.42, seed: 1 };
+    }
+    const cycle = 5.4;
+    const idx = Math.floor(t / cycle);
+    const local = t - idx * cycle;
+    const p1 = local > 0.35 && local < 0.85 ? Math.exp(-Math.pow((local - 0.43) / 0.075, 2)) : 0;
+    const p2 = local > 0.92 && local < 1.55 ? 0.62 * Math.exp(-Math.pow((local - 1.00) / 0.12, 2)) : 0;
+    const flash = clamp(p1 + p2, 0, 1);
+    return { flash, boltAlpha: flash, seed: idx };
+  }
+
+  function drawCloudPuff(ctx, cx, cy, rx, ry, topCol, botCol, alpha) {
+    const g = ctx.createRadialGradient(cx, cy - ry * 0.28, rx * 0.08, cx, cy + ry * 0.1, rx);
+    g.addColorStop(0, `rgba(${topCol[0]}, ${topCol[1]}, ${topCol[2]}, ${alpha})`);
+    g.addColorStop(0.55, `rgba(${botCol[0]}, ${botCol[1]}, ${botCol[2]}, ${(alpha * 0.58).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${botCol[0]}, ${botCol[1]}, ${botCol[2]}, 0)`);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / Math.max(1, rx));
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStormSky(ctx, w, h, t, light) {
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    const boost = light.flash * 26;
+    sky.addColorStop(0, `rgb(${Math.round(5 + boost * 0.45)}, ${Math.round(9 + boost * 0.65)}, ${Math.round(20 + boost * 1.15)})`);
+    sky.addColorStop(0.55, `rgb(${Math.round(10 + boost * 0.55)}, ${Math.round(18 + boost * 0.8)}, ${Math.round(38 + boost * 1.3)})`);
+    sky.addColorStop(1, `rgb(${Math.round(14 + boost * 0.4)}, ${Math.round(24 + boost * 0.6)}, ${Math.round(46 + boost * 0.95)})`);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    const boltX = ((light.seed * 0.37) % 0.6 + 0.2) * w;
+
+    if (light.flash > 0.02) {
+      const by = h * 0.24;
+      const bloom = ctx.createRadialGradient(boltX, by, 0, boltX, by, w * 0.58);
+      bloom.addColorStop(0, `rgba(175, 210, 255, ${(0.34 * light.flash).toFixed(3)})`);
+      bloom.addColorStop(0.45, `rgba(90, 138, 220, ${(0.16 * light.flash).toFixed(3)})`);
+      bloom.addColorStop(1, 'rgba(10, 18, 38, 0)');
+      ctx.fillStyle = bloom;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    for (const c of STORM_CLOUDS) {
+      if (c.layer !== 'high') continue;
+      const xNorm = ((c.x + t * c.speed) % 1.48) - 0.24;
+      const baseCx = xNorm * w;
+      const baseCy = c.y * h;
+      const lit = light.flash * 38;
+      const topCol = [Math.round(28 + lit * 0.7), Math.round(44 + lit * 0.9), Math.round(76 + lit * 1.25)];
+      const botCol = [Math.round(12 + lit * 0.4), Math.round(20 + lit * 0.5), Math.round(38 + lit * 0.8)];
+      for (const [ox, oy, sc] of c.puffs) {
+        drawCloudPuff(ctx, baseCx + ox * c.rx * w, baseCy + oy * c.ry * h, c.rx * w * sc, c.ry * h * sc, topCol, botCol, 0.55);
+      }
+    }
+
+    if (light.boltAlpha > 0.03) {
+      let cx = boltX;
+      let cy = h * 0.03;
+      const mainPts = [[cx, cy]];
+      const branches = [];
+      const steps = 9;
+      for (let i = 1; i <= steps; i++) {
+        const pseudo = Math.sin(light.seed * 12.9898 + i * 78.233) * 43758.5453;
+        const frac = pseudo - Math.floor(pseudo);
+        cx += (frac - 0.5) * w * 0.085;
+        cy += (h * 0.58) / steps;
+        mainPts.push([cx, cy]);
+        if (i === 3 || i === 6) {
+          const dir = frac > 0.5 ? 1 : -1;
+          branches.push([
+            [cx, cy],
+            [cx + dir * w * 0.045, cy + h * 0.08],
+            [cx + dir * w * 0.075, cy + h * 0.16],
+          ]);
+        }
+      }
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const strokeBolt = (pts, width, color) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      };
+
+      strokeBolt(mainPts, 4.2, `rgba(110, 168, 255, ${(0.38 * light.boltAlpha).toFixed(3)})`);
+      strokeBolt(mainPts, 1.6, `rgba(235, 244, 255, ${(0.92 * light.boltAlpha).toFixed(3)})`);
+      for (const br of branches) {
+        strokeBolt(br, 2.4, `rgba(110, 168, 255, ${(0.25 * light.boltAlpha).toFixed(3)})`);
+        strokeBolt(br, 0.9, `rgba(225, 238, 255, ${(0.72 * light.boltAlpha).toFixed(3)})`);
+      }
+      ctx.restore();
+    }
+
+    for (const c of STORM_CLOUDS) {
+      if (c.layer === 'high') continue;
+      const xNorm = ((c.x + t * c.speed) % 1.48) - 0.24;
+      const baseCx = xNorm * w;
+      const baseCy = c.y * h;
+      const prox = light.flash * Math.exp(-Math.pow((baseCx - boltX) / (w * 0.36), 2));
+      const isLow = c.layer === 'low';
+      const lit = (light.flash * 0.4 + prox * 0.9) * (isLow ? 34 : 52);
+      const topCol = [
+        Math.round((isLow ? 20 : 32) + lit * 0.72),
+        Math.round((isLow ? 31 : 48) + lit * 0.88),
+        Math.round((isLow ? 54 : 80) + lit * 1.28),
+      ];
+      const botCol = [
+        Math.round((isLow ? 8 : 13) + lit * 0.32),
+        Math.round((isLow ? 13 : 21) + lit * 0.42),
+        Math.round((isLow ? 26 : 40) + lit * 0.68),
+      ];
+      const alpha = isLow ? 0.62 : 0.74;
+      for (const [ox, oy, sc] of c.puffs) {
+        drawCloudPuff(ctx, baseCx + ox * c.rx * w, baseCy + oy * c.ry * h, c.rx * w * sc, c.ry * h * sc, topCol, botCol, alpha);
+      }
+    }
+  }
 
   const canvas = document.getElementById('b2-canvas');
   const stage = canvas.parentElement;
@@ -339,22 +478,27 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = SWISS.bg;
-    ctx.fillRect(0, 0, w, h);
+    const light = getLightningState(simTime, paused);
+    drawStormSky(ctx, w, h, simTime, light);
 
     const alphaDeg = 7.5 + 1.0 * Math.sin(simTime * 0.55);
     const alphaRad = (alphaDeg * Math.PI) / 180;
     const theta = SWISS.theta + 0.14 * Math.sin(simTime * 0.34) + orbitOffset.dTheta;
-    const phi = clamp(SWISS.phi + 0.03 * Math.cos(simTime * 0.27) + orbitOffset.dPhi, 0.52, 1.48);
+    const phi = SWISS.phi + 0.03 * Math.cos(simTime * 0.27) + orbitOffset.dPhi;
 
+    const sinP = Math.sin(phi);
+    const cosP = Math.cos(phi);
+    const sinT = Math.sin(theta);
+    const cosT = Math.cos(theta);
     const eye = [
-      SWISS.radius * Math.sin(phi) * Math.cos(theta),
-      SWISS.radius * Math.cos(phi),
-      SWISS.radius * Math.sin(phi) * Math.sin(theta),
+      SWISS.radius * sinP * cosT,
+      SWISS.radius * cosP,
+      SWISS.radius * sinP * sinT,
     ];
+    const camUp = [-cosP * cosT, sinP, -cosP * sinT];
     const vp = m4Mul(
       m4Perspective((SWISS.fovDeg * Math.PI) / 180, w / Math.max(1, h), 0.02, 10),
-      m4LookAt(eye, [0, 0, 0], [0, 1, 0])
+      m4LookAt(eye, [0, 0, 0], camUp)
     );
 
     const proj = (pt) => {
@@ -368,20 +512,7 @@
     };
 
     const strokeScale = clamp(rect.width / 400, 0.72, 1.15);
-
-    // Wind-tunnel chamber wireframe
     ctx.lineCap = 'round';
-    for (const seg of CHAMBER_LINES) {
-      const p0 = proj(seg.a);
-      const p1 = proj(seg.b);
-      if (!p0 || !p1) continue;
-      ctx.beginPath();
-      ctx.moveTo(p0[0], p0[1]);
-      ctx.lineTo(p1[0], p1[1]);
-      ctx.lineWidth = (seg.floor ? 0.75 : 0.95) * dpr;
-      ctx.strokeStyle = rgbaStr(SWISS.chamberEdge, seg.floor ? SWISS.floorAlpha : SWISS.chamberAlpha);
-      ctx.stroke();
-    }
 
     const prims = [];
 
@@ -397,13 +528,13 @@
       const base = f.role === 'nose_fold'
         ? [218 * ls, 214 * ls, 205 * ls]
         : [(244 - 22 * f.load) * ls, (242 - 22 * f.load) * ls, (236 - 24 * f.load) * ls];
-      const shade = 0.48 + 0.18 * hm + 0.40 * d1 + 0.16 * d2;
+      const shade = 0.46 + 0.18 * hm + 0.40 * d1 + 0.16 * d2 + light.flash * 0.22;
 
       prims.push({
         kind: 'f',
         z: zAvg,
         pts: pp,
-        fill: rgbaStr([base[0] * shade, base[1] * shade, base[2] * shade], 1.0),
+        fill: rgbaStr([base[0] * shade, base[1] * shade, (base[2] + light.flash * 22) * shade], 1.0),
       });
     }
 
@@ -421,8 +552,14 @@
       });
     }
 
+    const fadeAtPoint = (pt) => {
+      const dist = Math.hypot(pt[0], pt[1], pt[2]);
+      const t = clamp((dist - 0.11) / 0.40, 0, 1);
+      return (1 - t) * (1 - t);
+    };
+
     const streams = buildStreamlines(alphaRad);
-    const flowRate = 0.22;
+    const flowRate = 0.10;
     for (const st of streams) {
       const baseAlpha = st.isTip ? SWISS.flowAlphaTip : (st.zBase > 0 ? SWISS.flowAlphaUpper : SWISS.flowAlphaLower);
       const pProj = st.pts.map(proj);
@@ -430,6 +567,13 @@
         const p0 = pProj[i];
         const p1 = pProj[i + 1];
         if (!p0 || !p1) continue;
+        const mid3 = [
+          0.5 * (st.pts[i][0] + st.pts[i + 1][0]),
+          0.5 * (st.pts[i][1] + st.pts[i + 1][1]),
+          0.5 * (st.pts[i][2] + st.pts[i + 1][2]),
+        ];
+        const segAlpha = baseAlpha * fadeAtPoint(mid3);
+        if (segAlpha < 0.015) continue;
         const vT = clamp((st.vNorms[i] - 0.85) / 0.45, 0, 1);
         const col = lerpColor(SWISS.flowSlow, SWISS.flowFast, vT);
         prims.push({
@@ -438,13 +582,13 @@
           p0,
           p1,
           w: (st.isTip ? 1.15 : (st.zBase > 0 ? 1.05 : 0.85)) * strokeScale * dpr,
-          col: rgbaStr(col, baseAlpha),
+          col: rgbaStr(col, segAlpha),
         });
       }
 
       const nPts = st.pts.length;
-      for (let pulse = 0; pulse < 2; pulse++) {
-        const ph = (simTime * flowRate + st.ci * 0.13 + (st.zBase > 0 ? 0 : 0.37) + pulse * 0.5) % 1;
+      for (let pulse = 0; pulse < 4; pulse++) {
+        const ph = (simTime * flowRate + st.ci * 0.13 + (st.zBase > 0 ? 0 : 0.37) + pulse * 0.25) % 1;
         const fIdx = ph * (nPts - 3);
         const i0 = Math.floor(fIdx);
         const frac = fIdx - i0;
@@ -459,6 +603,8 @@
           pA[1] + (pB[1] - pA[1]) * frac,
           pA[2] + (pB[2] - pA[2]) * frac,
         ];
+        const dartAlpha = (st.isTip ? 0.80 : (st.zBase > 0 ? 0.78 : 0.44)) * fadeAtPoint(head3);
+        if (dartAlpha < 0.02) continue;
         const dir = sub3(head3, tail3);
         const dLen = Math.max(1e-5, norm3(dir));
         const back3 = sub3(head3, sc3(dir, Math.max(dLen * 1.15, 0.0115) / dLen));
@@ -478,7 +624,7 @@
           head: phd,
           l: [pbk[0] + nx, pbk[1] + ny],
           r: [pbk[0] - nx, pbk[1] - ny],
-          col: rgbaStr(SWISS.dartColor, st.isTip ? 0.80 : (st.zBase > 0 ? 0.78 : 0.44)),
+          col: rgbaStr(SWISS.dartColor, dartAlpha),
         });
       }
     }
@@ -523,23 +669,35 @@
   let lastMs = 0;
   let orbitOffset = { dTheta: 0, dPhi: 0 };
   let dragging = false;
+  let pointerTravel = 0;
   let lx = 0, ly = 0;
 
   stage.addEventListener('pointerdown', (e) => {
     dragging = true;
+    pointerTravel = 0;
     lx = e.clientX;
     ly = e.clientY;
     stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    orbitOffset.dTheta += (e.clientX - lx) * 0.008;
-    orbitOffset.dPhi = clamp(orbitOffset.dPhi - (e.clientY - ly) * 0.006, -0.45, 0.35);
+    const dx = e.clientX - lx;
+    const dy = e.clientY - ly;
+    pointerTravel += Math.hypot(dx, dy);
+    orbitOffset.dTheta += dx * 0.008;
+    orbitOffset.dPhi -= dy * 0.006;
     lx = e.clientX;
     ly = e.clientY;
     if (paused) render(simTime, orbitOffset);
   });
-  const stopDrag = () => { dragging = false; };
+  const stopDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (e.type === 'pointerup' && pointerTravel < 5) {
+      const studioLink = document.getElementById('paper-studio-link');
+      if (studioLink) studioLink.click();
+    }
+  };
   stage.addEventListener('pointerup', stopDrag);
   stage.addEventListener('pointercancel', stopDrag);
 
