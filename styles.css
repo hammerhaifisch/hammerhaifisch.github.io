@@ -77,7 +77,12 @@ body {
   overflow: clip;
 }
 
-.tunnel-stage {
+.project-card-isomap {
+  background: #e8eef3;
+}
+
+.tunnel-stage,
+.isomap-stage {
   position: relative;
   inline-size: 100%;
   aspect-ratio: 16 / 10;
@@ -86,11 +91,13 @@ body {
   touch-action: none;
 }
 
-.tunnel-stage:active {
+.tunnel-stage:active,
+.isomap-stage:active {
   cursor: grabbing;
 }
 
-.tunnel-stage canvas {
+.tunnel-stage canvas,
+.isomap-stage canvas {
   display: block;
   inline-size: 100%;
   block-size: 100%;
