@@ -3,21 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hemmul photography</title>
-  <meta name="description" content="hemmul photography — selected works from the Pacific Northwest, California coast, and night sky." />
-  <meta property="og:title" content="hemmul photography" />
-  <meta property="og:description" content="Selected photography by hemmul." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.hemmul.com/" />
-  <meta property="og:image" content="https://www.hemmul.com/assets/canopy.jpg" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f4f0e8' stroke='%23524d44' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23524d44' stroke-width='2'/%3E%3C/svg%3E" />
+  <meta name="description" content="hammerhaifisch.com" />
+  <title>hammerhaifisch.com</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 22'%3E%3Cpath fill='%23111111' d='M31.4 2.4C33.5 3.6 34.7 7.1 34.8 11C34.7 14.9 33.5 18.4 31.4 19.6L29.2 19.3C29.4 16.5 29.1 14.1 28.0 13.1C26.8 13.5 25.4 13.6 24.4 13.6L19.1 20.6L17.3 20.1L20.1 13.5C17.7 13.4 15.5 13.1 13.8 12.7L11.4 15.5L10.6 15.0L12.0 12.4C9.9 12.0 8.0 11.7 6.5 11.6L1.5 17.1L0.8 16.4L4.3 11L0.8 5.6L1.5 4.9L6.5 10.4C8.0 10.3 9.9 10.0 12.0 9.6L10.6 7.0L11.4 6.5L13.8 9.3C15.5 8.9 17.7 8.6 20.1 8.5L17.3 1.9L19.1 1.4L24.4 8.4C25.4 8.4 26.8 8.5 28.0 8.9C29.1 7.9 29.4 5.5 29.2 2.7Z'/%3E%3C/svg%3E" />
   <style>
-    @media (prefers-reduced-motion: no-preference) {
-      @view-transition {
-        navigation: auto;
-      }
-    }
-
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -25,648 +14,708 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #ece8df;
-      color: #24221f;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, "Segoe UI", sans-serif;
+      min-block-size: 100dvh;
+    }
+
+    body {
+      --bg: #f8f7f4;
+      --ink: #111111;
+      --rule: #d6d3cb;
+      --accent: #d9381e;
+      --tunnel: #f1efe9;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.4;
       -webkit-font-smoothing: antialiased;
     }
 
-    main {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
-      min-height: 100vh;
-      overflow: hidden;
+    .page {
+      inline-size: 100%;
+      max-inline-size: 1320px;
+      margin-inline: auto;
+      padding: clamp(1.25rem, 2.5dvw, 2.5rem);
     }
 
-    #lotus-canvas {
+    .site-header {
+      padding-block-end: 0.9rem;
+      border-block-end: 1px solid var(--ink);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .brand-mark {
       display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: manipulation;
+      block-size: 1.05em;
+      inline-size: auto;
+      flex-shrink: 0;
     }
 
-    /* Accessible invisible link / button overlay synced to the center lotus for keyboard & screen readers */
-    #enter-link {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: min(64vw, 60vh, 360px);
-      height: min(64vw, 60vh, 360px);
-      border-radius: 9999px;
-      background: transparent;
-      border: 0;
-      cursor: pointer;
-      z-index: 10;
-      outline: none;
-    }
-    #enter-link:focus-visible {
-      outline: 2px solid #524d44;
-      outline-offset: 8px;
+    .projects {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+      padding-block-start: clamp(1.75rem, 3.5dvw, 3rem);
     }
 
-    /* Subtle WCAG 2.2.2 Pause / Resume motion control tucked unobtrusively at bottom-left */
-    #motion-toggle {
-      position: fixed;
-      left: 22px;
-      bottom: 18px;
-      z-index: 20;
-      appearance: none;
-      border: 1px solid rgba(82, 77, 68, 0.22);
-      background: rgba(250, 248, 243, 0.55);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: #6b655b;
-      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 5px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-    }
-    #motion-toggle:hover,
-    #motion-toggle:focus-visible {
-      color: #24221f;
-      border-color: rgba(82, 77, 68, 0.52);
-      background: rgba(255, 253, 249, 0.85);
-      outline: none;
+    @media (min-width: 600px) {
+      .projects {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+    @media (min-width: 900px) {
+      .projects {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .project-card {
+      border: 1px solid var(--rule);
+      background: var(--tunnel);
+      overflow: clip;
+    }
+
+    .tunnel-stage {
+      position: relative;
+      inline-size: 100%;
+      aspect-ratio: 16 / 10;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .tunnel-stage:active {
+      cursor: grabbing;
+    }
+
+    .tunnel-stage canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    .project-link {
+      display: block;
+      padding: 0.75rem 0.9rem;
+      border-block-start: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .project-link:hover {
+      color: var(--accent);
+    }
+
+    .project-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .project-link {
+        transition: color 120ms ease;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1 class="sr-only">hemmul photography</h1>
-    <canvas id="lotus-canvas" aria-hidden="true"></canvas>
-    <a id="enter-link" href="/photography/" aria-label="Enter hemmul photography gallery"></a>
-    <button type="button" id="motion-toggle">Pause</button>
-  </main>
+  <div class="page">
+    <header class="site-header">
+      <h1 class="brand">
+        <svg class="brand-mark" viewBox="0 0 36 22" fill="currentColor" aria-hidden="true">
+          <path d="M31.4 2.4 C33.5 3.6 34.7 7.1 34.8 11 C34.7 14.9 33.5 18.4 31.4 19.6 L29.2 19.3 C29.4 16.5 29.1 14.1 28.0 13.1 C26.8 13.5 25.4 13.6 24.4 13.6 L19.1 20.6 L17.3 20.1 L20.1 13.5 C17.7 13.4 15.5 13.1 13.8 12.7 L11.4 15.5 L10.6 15.0 L12.0 12.4 C9.9 12.0 8.0 11.7 6.5 11.6 L1.5 17.1 L0.8 16.4 L4.3 11 L0.8 5.6 L1.5 4.9 L6.5 10.4 C8.0 10.3 9.9 10.0 12.0 9.6 L10.6 7.0 L11.4 6.5 L13.8 9.3 C15.5 8.9 17.7 8.6 20.1 8.5 L17.3 1.9 L19.1 1.4 L24.4 8.4 C25.4 8.4 26.8 8.5 28.0 8.9 C29.1 7.9 29.4 5.5 29.2 2.7 Z" />
+        </svg>
+        <span>hammerhaifisch.com</span>
+      </h1>
+    </header>
+
+    <main class="projects">
+      <article class="project-card">
+        <div class="tunnel-stage" role="img" aria-label="Looping 3D B-2 Spirit paper aircraft inside a wind tunnel">
+          <canvas id="b2-canvas"></canvas>
+        </div>
+        <a class="project-link" id="paper-studio-link" href="/paper-studio/">Paper Airplane Design Studio</a>
+      </article>
+    </main>
+  </div>
 
   <script>
-    (function () {
-      const GALLERY_URL = '/photography/';
-      const canvas = document.getElementById('lotus-canvas');
-      const ctx = canvas.getContext('2d');
-      const enterLink = document.getElementById('enter-link');
-      const motionBtn = document.getElementById('motion-toggle');
+    (() => {
+      'use strict';
 
-      // Load hero photograph (bundled locally for instant zero-latency load)
-      const heroImg = new Image();
-      heroImg.src = 'assets/canopy.jpg';
+      // Exact B-2 Spirit geometry (from hammerhaifisch/paper_studio src/physics.js)
+      const B2_HALF_SPAN = 0.12573;
+      const B2_LENGTH = 0.10566;
+      const B2_CG_X = 0.05389;
+      const B2_TIP_FLEX = 0.0032;
 
-      // Respect user reduced-motion preference initially (user can toggle Resume anytime)
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let motionPaused = prefersReduced;
-      motionBtn.textContent = motionPaused ? 'Play' : 'Pause';
-
-      // Breathing & proximity parameters:
-      // Baseline: calm, gentle respiration (0.22 Hz)
-      // Approaching center ("faster" mode): noticeably faster than baseline (0.68 Hz, yet graceful & unhurried)
-      // with a MUCH longer, deeper organic lotus breathing amplitude!
-      const REST_HZ = 0.22;
-      const HOVER_HZ = 0.68;
-      const BOUNCE_STRENGTH = 0.24;
-
-      // Two concentric counter-rotating rigid-body iris rings with exact C_N cyclic axial symmetry:
-      // Outer ring: 10 bolder sunlit alabaster blades pivoting clockwise around fixed barrel pins.
-      // Inner ring: 18 finer recessed darker-porcelain blades pivoting counter-clockwise underneath.
-      // Every blade has a FIXED rigid crescent shape (zero stretching/deformation) and rotates purely by pivot angle phi.
-      const OUTER_RING = {
-        count: 10,
-        dir: 1,                  // clockwise pivot weave
-        pinR: 1.07,              // hinge pin pitch circle (in wellR units)
-        bladeLen: 1.54,          // fixed rigid crescent length
-        innerCurve: 0.08,        // gentle concave inner-edge arch
-        backDepth: 0.86,         // broad rear wing extending into barrel housing (no outer light leaks)
-        // Pivot angles in radians: smaller phi = wider open, larger phi = more closed
-        restOpenPhi: 0.56,       // calm baseline open
-        restClosedPhi: 0.78,     // calm baseline exhale
-        fastOpenPhi: 0.38,       // deep long-amplitude bloom near center (still visibly framed)
-        fastClosedPhi: 1.02,     // deep long-amplitude exhale near center
-        bloomPhi: 0.05,          // full open on click
-        lag: 0,
-        colors: ['#fcfaf5', '#e7e1d6', '#cbc3b5'],
-        edgeStroke: 'rgba(66, 60, 50, 0.30)',
-        bevelStroke: 'rgba(255, 255, 255, 0.85)',
-        bladeShadow: 'rgba(38, 32, 24, 0.26)',
-        underShadowAlpha: 0.42,
-        underShadowWidth: 0.22
-      };
-
-      const INNER_RING = {
-        count: 18,
-        dir: -1,                 // counter-clockwise pivot weave
-        pinR: 1.05,
-        bladeLen: 1.44,
-        innerCurve: 0.07,
-        backDepth: 0.84,
-        restOpenPhi: 0.80,       // calm baseline inner open
-        restClosedPhi: 1.02,     // calm baseline inner exhale
-        fastOpenPhi: 0.56,       // deep long-amplitude bloom near center
-        fastClosedPhi: 1.24,     // deep long-amplitude exhale near center
-        bloomPhi: 0.06,          // full open on click
-        lag: 0.58,               // staggered wave ripple behind outer ring
-        // Recessed deeper inside the lens barrel: darker warm-shaded porcelain for accurate studio lighting
-        colors: ['#cdc6ba', '#ada495', '#857c6d'],
-        edgeStroke: 'rgba(40, 34, 27, 0.38)',
-        bevelStroke: 'rgba(255, 252, 244, 0.28)',
-        bladeShadow: 'rgba(24, 19, 13, 0.38)',
-        underShadowAlpha: 0.30,
-        underShadowWidth: 0.14
-      };
-
-      // Volumetric vapor particles condensing around italic "enter"
-      const VAPOR_PUFFS = Array.from({ length: 24 }, (_, i) => ({
-        seed: i * 1.79,
-        angle: (i / 24) * Math.PI * 2,
-        radius: 0.08 + (i % 7) * 0.082,
-        size: 0.17 + (i % 5) * 0.055,
-        speed: 0.42 + (i % 4) * 0.20,
-        drift: (i % 2 === 0 ? 1 : -1) * (0.24 + (i % 3) * 0.16)
-      }));
-
-      let cw = window.innerWidth;
-      let ch = window.innerHeight;
-      let dpr = Math.min(2, window.devicePixelRatio || 1);
-
-      let targetProx = 0;
-      let smoothProx = 0;
-      let phase = 0.45;
-      let vaporClock = 0;
-      let entering = false;
-      let bloomProgress = 0;
-      let navigated = false;
-      let lastTs = performance.now();
-
-      function syncSize() {
-        const nw = Math.max(320, window.innerWidth);
-        const nh = Math.max(320, window.innerHeight);
-        const ndpr = Math.min(2, window.devicePixelRatio || 1);
-        if (nw !== cw || nh !== ch || ndpr !== dpr || canvas.width !== Math.round(nw * ndpr)) {
-          cw = nw;
-          ch = nh;
-          dpr = ndpr;
-          canvas.width = Math.round(cw * dpr);
-          canvas.height = Math.round(ch * dpr);
-        }
-      }
-
-      function getGeometry() {
-        const cx = cw * 0.5;
-        const cy = ch * 0.5;
-        const outerR = Math.min(cw * 0.37, ch * 0.35, 224);
-        const wellR = outerR * 0.655;
-        return { cx, cy, outerR, wellR };
-      }
-
-      // Organic flower-breathing waveform with soft elastic bounce overshoot
-      function flowerWave(ph, bounceAmt) {
-        const base = 0.5 - 0.5 * Math.cos(ph);
-        const spring = Math.sin(ph * 2 - 0.68) * 0.16 * bounceAmt;
-        return Math.max(0, Math.min(1.06, base + spring));
-      }
-
-      function rotPt(x, y, a) {
-        const c = Math.cos(a);
-        const s = Math.sin(a);
-        return { x: x * c - y * s, y: x * s + y * c };
-      }
-
-      /**
-       * Renders a physically accurate rigid-body mechanical iris ring with exact C_N cyclic interlocking.
-       * Each blade s in [0..N-1] is an IDENTICAL, FIXED-SHAPE crescent plate pivoted around its own
-       * fixed barrel hinge pin at radius (ring.pinR * wellR), rotating rigidly by pivot angle `phi`.
-       *
-       * Cyclic interlocking (no blade fully on top or underneath):
-       *   Pass 1 draws blades 0..N-1 in order (every blade s sits over s-1, except wrap-around at 0).
-       *   Pass 2 clips strictly to the angular wrap-around sector covering blades 0..k-1 over N-k..N-1
-       *   and re-draws blades 0..k-1 in order, yielding 100% seamless C_N axial symmetry.
-       */
-      function drawRigidIrisRing(ring, cx, cy, wellR, phi) {
-        const N = ring.count;
-        const dir = ring.dir;
-        const step = (Math.PI * 2) / N;
-        const Rpin = ring.pinR * wellR;
-        const L = ring.bladeLen * wellR;
-        const innerC = ring.innerCurve * wellR;
-        const backD = ring.backDepth * wellR;
-
-        // Compute approximate inner opening radius for the recessed overhang cast shadow
-        const approxOpenR = Math.max(0, Rpin * Math.cos(phi) - innerC * 0.65);
-
-        // Traces ONE fixed-shape rigid crescent blade in pin-local coordinates:
-        // Pin at (0,0), +X*dir = tangent along barrel, +Y = inward toward aperture center
-        function traceRigidBlade() {
-          const sx = dir;
-          ctx.beginPath();
-          // Start slightly behind pin hub on barrel side
-          ctx.moveTo(-sx * 0.10 * wellR, -0.14 * wellR);
-          // Smooth leading hub shoulder into the inner aperture-forming edge
-          ctx.quadraticCurveTo(-sx * 0.02 * wellR, -0.02 * wellR, 0, 0);
-          // Fixed rigid inner aperture-forming crescent edge (pin -> tip)
-          ctx.quadraticCurveTo(sx * L * 0.48, -innerC, sx * L, 0);
-          // Sweeping outer wing returning smoothly outside the barrel rim (zero outer gaps)
-          ctx.bezierCurveTo(
-            sx * L * 0.94, -backD * 0.56,
-            sx * L * 0.36, -backD,
-            -sx * 0.10 * wellR, -0.14 * wellR
+      const B2_QUADS = (() => {
+        const quads = [];
+        for (const side of [1, -1]) {
+          quads.push(
+            { role: 'nose_fold', side, le_in: [0, 0, 0], te_in: [0.03119, 0, 0.0065], le_out: [0.00735, side * 0.01132, 0], te_out: [0.03593, side * 0.02263, 0], layers: 4.0, span0: 0, span1: 0.18 },
+            { role: 'nose_fold', side, le_in: [0.03119, 0, 0.0065], te_in: [0.08316, 0, 0], le_out: [0.03593, side * 0.02263, 0], te_out: [0.06846, side * 0.02263, 0], layers: 2.88, span0: 0, span1: 0.18 },
+            { role: 'wing', side, le_in: [0, 0, 0], te_in: [0.08663, 0, 0], le_out: [0.01470, side * 0.02263, 0], te_out: [0.07057, side * 0.02263, 0], layers: 3.10, span0: 0, span1: 0.18 },
+            { role: 'wing', side, le_in: [0.01470, side * 0.02263, 0], te_in: [0.07057, side * 0.02263, 0], le_out: [0.02939, side * 0.04526, 0], te_out: [0.08523, side * 0.04526, 0], layers: 2.48, span0: 0.18, span1: 0.36 },
+            { role: 'wing', side, le_in: [0.02939, side * 0.04526, 0], te_in: [0.08523, side * 0.04526, 0], le_out: [0.04409, side * 0.06789, 0], te_out: [0.07015, side * 0.06789, 0], layers: 1.70, span0: 0.36, span1: 0.54 },
+            { role: 'wing', side, le_in: [0.04409, side * 0.06789, 0], te_in: [0.07015, side * 0.06789, 0], le_out: [0.08165, side * 0.12573, 0], te_out: [0.10584, side * 0.12573, 0], layers: 1.0, span0: 0.54, span1: 1.0 }
           );
-          ctx.closePath();
         }
+        return quads;
+      })();
 
-        function drawSingleBlade(s) {
-          const theta = s * dir * step;
-          ctx.save();
-          ctx.rotate(theta);
-          // Move to fixed barrel hinge pin at (0, -Rpin) and apply pure rigid rotation by `phi`
-          ctx.translate(0, -Rpin);
-          ctx.rotate(dir * phi);
+      const B2_STATIONS = [
+        [0.00, 0.00000, 0.08663],
+        [0.18, 0.01470, 0.07057],
+        [0.36, 0.02939, 0.08523],
+        [0.54, 0.04409, 0.07015],
+        [1.00, 0.08165, 0.10584],
+      ];
 
-          // Cast realistic soft shadow onto the independent blade directly underneath
-          ctx.save();
-          ctx.shadowColor = ring.bladeShadow;
-          ctx.shadowBlur = 11;
-          ctx.shadowOffsetX = -dir * 2.4;
-          ctx.shadowOffsetY = 3.2;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const sc3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+      const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const norm3 = (a) => Math.hypot(a[0], a[1], a[2]);
+      const cross3 = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+      ];
+      const unit3 = (a) => {
+        const n = norm3(a);
+        return n > 1e-12 ? [a[0] / n, a[1] / n, a[2] / n] : [0, 1, 0];
+      };
 
-          // Porcelain body gradient anchored rigidly to the blade (rotates with the blade!)
-          const grad = ctx.createLinearGradient(0, 0, dir * L * 0.55, -backD * 0.72);
-          grad.addColorStop(0, ring.colors[0]);
-          grad.addColorStop(0.46, ring.colors[1]);
-          grad.addColorStop(1, ring.colors[2]);
-
-          traceRigidBlade();
-          ctx.fillStyle = grad;
-          ctx.fill();
-          ctx.restore();
-
-          // Subtle physical bevel & machined edge highlight along the rigid inner aperture edge
-          ctx.save();
-          ctx.strokeStyle = ring.bevelStroke;
-          ctx.lineWidth = 1.35;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.quadraticCurveTo(dir * L * 0.48, -innerC, dir * L, 0);
-          ctx.stroke();
-
-          // Crisp hairline physical blade edge
-          ctx.strokeStyle = ring.edgeStroke;
-          ctx.lineWidth = 0.9;
-          traceRigidBlade();
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.translate(cx, cy);
-
-        // Pass 1: Draw all N rigid blades in order 0..N-1
-        for (let s = 0; s < N; s++) {
-          drawSingleBlade(s);
-        }
-
-        // Pass 2: Seamless cyclic interlocking clip over the wrap-around zone
-        // Every blade sweeps at most ~125 deg in direction `dir`, so redrawing the first `k` blades
-        // clipped to the angular sector where blade 0..k-1 overlap N-k..N-1 fixes the wrap seam cleanly.
-        const k = Math.min(Math.floor(N / 2), Math.ceil((2.25) / step) + 1);
-        const startAng = -Math.PI / 2 - dir * 0.18;
-        const endAng = -Math.PI / 2 + dir * ((k - 1) * step + 0.04);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, wellR * 1.45, startAng, endAng, dir < 0);
-        ctx.closePath();
-        ctx.clip();
-        for (let s = 0; s < k; s++) {
-          drawSingleBlade(s);
-        }
-        ctx.restore();
-
-        ctx.restore();
-      }
-
-      // Curved engraved bezel typography
-      function drawArcText(text, cx, cy, radius, bottom, font, fillStyle, trackingRad) {
-        ctx.save();
-        ctx.font = font;
-        ctx.fillStyle = fillStyle;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const chars = text.split('');
-        const totalAngle = (chars.length - 1) * trackingRad;
-        const startAngle = bottom ? (Math.PI / 2 + totalAngle / 2) : (-Math.PI / 2 - totalAngle / 2);
-        for (let i = 0; i < chars.length; i++) {
-          const a = bottom ? (startAngle - i * trackingRad) : (startAngle + i * trackingRad);
-          ctx.save();
-          ctx.translate(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-          ctx.rotate(bottom ? (a - Math.PI / 2) : (a + Math.PI / 2));
-          ctx.fillText(chars[i], 0, 0);
-          ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      // Pointer proximity tracking across entire viewport
-      window.addEventListener('pointermove', (e) => {
-        if (entering) return;
-        const { cx, cy, outerR } = getGeometry();
-        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-        const farR = Math.max(outerR * 2.4, 380);
-        const nearR = outerR * 0.22;
-        const raw = 1 - Math.max(0, Math.min(1, (dist - nearR) / (farR - nearR)));
-        targetProx = raw * raw * (3 - 2 * raw);
-      });
-
-      document.addEventListener('pointerleave', () => {
-        if (!entering) targetProx = 0;
-      });
-
-      // Keyboard focus also wakes up the vapor & gentle bloom
-      enterLink.addEventListener('focus', () => { targetProx = 0.92; });
-      enterLink.addEventListener('blur', () => { if (!entering) targetProx = 0; });
-
-      // Blossom transition on click -> navigate cleanly to /photography/
-      enterLink.addEventListener('click', (e) => {
-        if (motionPaused) return; // Instant native navigation when motion is paused
-        e.preventDefault();
-        if (entering) return;
-        entering = true;
-      });
-
-      motionBtn.addEventListener('click', () => {
-        motionPaused = !motionPaused;
-        motionBtn.textContent = motionPaused ? 'Play' : 'Pause';
-      });
-
-      // Main 60fps animation loop
-      function render(now) {
-        syncSize();
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-
-        const { cx, cy, outerR, wellR } = getGeometry();
-
-        // Smooth proximity interpolation
-        smoothProx += (targetProx - smoothProx) * Math.min(1, dt * 5.2);
-
-        // Phase-integrated smooth pace acceleration: 0.22 Hz resting -> 0.68 Hz near center
-        const hz = REST_HZ + (HOVER_HZ - REST_HZ) * Math.pow(smoothProx, 1.15);
-
-        if (!motionPaused) {
-          phase += dt * hz * Math.PI * 2;
-          vaporClock += dt * (0.95 + smoothProx * 1.4);
-        }
-
-        if (entering) {
-          bloomProgress = Math.min(1, bloomProgress + dt * 2.2);
-          if (bloomProgress >= 0.96 && !navigated) {
-            navigated = true;
-            window.location.href = GALLERY_URL;
+      function sampleB2Section(absSf) {
+        const sf = clamp(absSf, 0, 1);
+        for (let i = 0; i < B2_STATIONS.length - 1; i++) {
+          const a = B2_STATIONS[i];
+          const b = B2_STATIONS[i + 1];
+          if (sf >= a[0] && sf <= b[0]) {
+            const t = (sf - a[0]) / Math.max(1e-6, b[0] - a[0]);
+            const xLe = a[1] + t * (b[1] - a[1]);
+            const xTe = a[2] + t * (b[2] - a[2]);
+            return { xLe, xTe, chord: Math.max(0.02, xTe - xLe), camber: 0.005 * (1 - 0.35 * sf) };
           }
         }
+        const last = B2_STATIONS[B2_STATIONS.length - 1];
+        return { xLe: last[1], xTe: last[2], chord: last[2] - last[1], camber: 0.0032 };
+      }
 
-        ctx.save();
-        ctx.scale(dpr, dpr);
+      function pitchBodyToWindGL(pt, alphaRad) {
+        const c = Math.cos(alphaRad);
+        const s = Math.sin(alphaRad);
+        return [pt[0] * c - pt[1] * s, pt[0] * s + pt[1] * c, pt[2]];
+      }
 
-        // 1. Sunlit Alabaster Stone Backdrop
-        const bgGrad = ctx.createRadialGradient(cx, cy * 0.92, outerR * 0.15, cx, cy, Math.max(cw, ch) * 0.88);
-        bgGrad.addColorStop(0, '#fbf9f5');
-        bgGrad.addColorStop(0.68, '#ebe6dd');
-        bgGrad.addColorStop(1, '#ded8cc');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, cw, ch);
+      function toGL(gx, gy, gz, sf) {
+        return [-(gx - B2_CG_X), gz + B2_TIP_FLEX * sf * sf, gy];
+      }
 
-        // Subtle top framing labels
-        ctx.font = '500 11px "Helvetica Neue", Arial, sans-serif';
-        ctx.fillStyle = '#787267';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillText('H E M M U L . C O M', 24, 20);
-        if (cw > 520) {
-          ctx.font = '11px ui-monospace, Menlo, monospace';
-          ctx.fillStyle = '#8b8478';
-          ctx.textAlign = 'right';
-          ctx.fillText('SONY α7R II · 68 FRAMES', cw - 24, 20);
+      function m4Perspective(fovYRad, aspect, near, far) {
+        const f = 1 / Math.tan(fovYRad * 0.5);
+        const nf = 1 / (near - far);
+        return [
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, 2 * far * near * nf, 0,
+        ];
+      }
+
+      function m4LookAt(eye, target, up) {
+        const z = unit3(sub3(eye, target));
+        const x = unit3(cross3(up, z));
+        const y = cross3(z, x);
+        return [
+          x[0], y[0], z[0], 0,
+          x[1], y[1], z[1], 0,
+          x[2], y[2], z[2], 0,
+          -dot3(x, eye), -dot3(y, eye), -dot3(z, eye), 1,
+        ];
+      }
+
+      function m4Mul(a, b) {
+        const out = new Array(16);
+        for (let c = 0; c < 4; c++) {
+          for (let r = 0; r < 4; r++) {
+            out[c * 4 + r] =
+              a[r] * b[c * 4] +
+              a[4 + r] * b[c * 4 + 1] +
+              a[8 + r] * b[c * 4 + 2] +
+              a[12 + r] * b[c * 4 + 3];
+          }
         }
+        return out;
+      }
 
-        // 2. Sculpted Matte Alabaster Outer Porcelain Bezel
-        ctx.save();
-        ctx.shadowColor = 'rgba(42, 36, 28, 0.16)';
-        ctx.shadowBlur = 52;
-        ctx.shadowOffsetX = 16;
-        ctx.shadowOffsetY = 24;
-        const bezelGrad = ctx.createRadialGradient(cx - outerR * 0.30, cy - outerR * 0.32, outerR * 0.08, cx, cy, outerR);
-        bezelGrad.addColorStop(0, '#ffffff');
-        bezelGrad.addColorStop(0.62, '#eeeae1');
-        bezelGrad.addColorStop(1, '#d5cfc3');
-        ctx.fillStyle = bezelGrad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      function lerpColor(a, b, t) {
+        const k = clamp(t, 0, 1);
+        return [
+          a[0] + (b[0] - a[0]) * k,
+          a[1] + (b[1] - a[1]) * k,
+          a[2] + (b[2] - a[2]) * k,
+        ];
+      }
 
-        // Delicate concentric ceramic rim hairlines
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerR - 1, Math.PI * 0.88, Math.PI * 1.65);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(45, 40, 32, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerR * 0.955, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(cx, cy, wellR + 7, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+      function rgbaStr(rgb, a) {
+        return `rgba(${Math.round(clamp(rgb[0], 0, 255))},${Math.round(clamp(rgb[1], 0, 255))},${Math.round(clamp(rgb[2], 0, 255))},${a.toFixed(3)})`;
+      }
 
-        // Engraved "HEMMUL PHOTOGRAPHY" along top porcelain ring & lens spec along bottom
-        const textR = (outerR + wellR) * 0.504;
-        const ringFontPx = Math.max(8.5, outerR * 0.06);
-        drawArcText('HEMMUL PHOTOGRAPHY', cx, cy, textR, false, `500 ${ringFontPx.toFixed(1)}px "Helvetica Neue", sans-serif`, '#524d44', 0.095);
-        drawArcText('FE 90MM · 1:2.8 · 68', cx, cy, textR + 2, true, `${(ringFontPx * 0.86).toFixed(1)}px ui-monospace, Menlo, monospace`, '#8a8377', 0.082);
-
-        // 3. Recessed Inner Aperture Well (clipped circle)
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, wellR, 0, Math.PI * 2);
-        ctx.clip();
-
-        ctx.fillStyle = '#d5cfc3';
-        ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
-
-        // Compute physical rigid-body pivot angles (smaller phi = wider open, larger phi = more closed)
-        // Longer, deeper breathing amplitude when approaching center!
-        const bAmt = BOUNCE_STRENGTH * (1 + smoothProx * 0.55);
-        const wOuter = motionPaused ? 0.55 : flowerWave(phase - OUTER_RING.lag, bAmt);
-        const wInner = motionPaused ? 0.55 : flowerWave(phase - INNER_RING.lag, bAmt);
-
-        const oOpenPhi = OUTER_RING.restOpenPhi + (OUTER_RING.fastOpenPhi - OUTER_RING.restOpenPhi) * smoothProx;
-        const oClosedPhi = OUTER_RING.restClosedPhi + (OUTER_RING.fastClosedPhi - OUTER_RING.restClosedPhi) * smoothProx;
-        const iOpenPhi = INNER_RING.restOpenPhi + (INNER_RING.fastOpenPhi - INNER_RING.restOpenPhi) * smoothProx;
-        const iClosedPhi = INNER_RING.restClosedPhi + (INNER_RING.fastClosedPhi - INNER_RING.restClosedPhi) * smoothProx;
-
-        // w = 1 -> openPhi, w = 0 -> closedPhi
-        let outerPhi = oClosedPhi + wOuter * (oOpenPhi - oClosedPhi);
-        let innerPhi = iClosedPhi + wInner * (iOpenPhi - iClosedPhi);
-
-        if (entering) {
-          const easeOut = 1 - Math.pow(1 - bloomProgress, 3);
-          outerPhi = outerPhi + (OUTER_RING.bloomPhi - outerPhi) * easeOut;
-          innerPhi = innerPhi + (INNER_RING.bloomPhi - innerPhi) * easeOut;
+      const CHAMBER_LINES = (() => {
+        const wx0 = -0.115, wx1 = 0.125, wy0 = -0.205, wy1 = 0.205, wz0 = -0.068, wz1 = 0.072;
+        const c = [
+          [wx0, wz0, wy0], [wx1, wz0, wy0], [wx1, wz0, wy1], [wx0, wz0, wy1],
+          [wx0, wz1, wy0], [wx1, wz1, wy0], [wx1, wz1, wy1], [wx0, wz1, wy1],
+        ];
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        const segs = [];
+        for (const [a, b] of edges) segs.push({ a: c[a], b: c[b], floor: false });
+        for (let i = -2; i <= 2; i++) {
+          const zf = (i / 2) * wy1;
+          segs.push({ a: [wx0, wz0, zf], b: [wx1, wz0, zf], floor: true });
         }
-
-        // Draw real hero photograph inside core with subtle synchronized breathing scale
-        if (heroImg.complete && heroImg.naturalWidth > 0) {
-          const aspect = heroImg.naturalWidth / heroImg.naturalHeight;
-          const zoom = 1.03 + Math.cos(innerPhi) * 0.08;
-          const base = wellR * 2 * zoom;
-          let dw = base, dh = base;
-          if (aspect > 1) dw = base * aspect;
-          else dh = base / aspect;
-          ctx.drawImage(heroImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        for (let j = 0; j <= 5; j++) {
+          const xf = wx0 + (j / 5) * (wx1 - wx0);
+          segs.push({ a: [xf, wz0, wy0], b: [xf, wz0, wy1], floor: true });
         }
+        return segs;
+      })();
 
-        // Soft contrast mist vignette beneath vapor "enter"
-        const vRaw = Math.max(0, Math.min(1, (smoothProx - 0.16) / 0.72));
-        const vEase = vRaw * vRaw * (3 - 2 * vRaw);
-        if (vEase > 0.01 && !entering) {
-          const vig = ctx.createRadialGradient(cx, cy, 0, cx, cy, wellR);
-          vig.addColorStop(0, `rgba(22, 20, 17, ${(0.36 * vEase).toFixed(3)})`);
-          vig.addColorStop(0.65, `rgba(22, 20, 17, ${(0.12 * vEase).toFixed(3)})`);
-          vig.addColorStop(1, 'rgba(22, 20, 17, 0)');
-          ctx.fillStyle = vig;
-          ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
+      function evalB2QuadPoint(q, u, v, sideMul) {
+        const le = [
+          q.le_in[0] * (1 - v) + q.le_out[0] * v,
+          q.le_in[1] * (1 - v) + q.le_out[1] * v,
+          q.le_in[2] * (1 - v) + q.le_out[2] * v,
+        ];
+        const te = [
+          q.te_in[0] * (1 - v) + q.te_out[0] * v,
+          q.te_in[1] * (1 - v) + q.te_out[1] * v,
+          q.te_in[2] * (1 - v) + q.te_out[2] * v,
+        ];
+        const chord = Math.max(0.01, norm3(sub3(te, le)));
+        const gx = le[0] + u * (te[0] - le[0]);
+        const gy = le[1] + u * (te[1] - le[1]);
+        const gz = le[2] + u * (te[2] - le[2]);
+        const sf = clamp(Math.abs(gy) / B2_HALF_SPAN, 0, 1);
+
+        const camber = 0.005 * (1 - 0.35 * sf);
+        let dzCenter = 4.0 * camber * chord * u * (1 - u);
+        if (q.role === 'nose_fold') {
+          const sec = sampleB2Section(sf);
+          const uW = clamp((gx - sec.xLe) / Math.max(0.01, sec.chord), 0, 1);
+          dzCenter += 4.0 * sec.camber * sec.chord * uW * (1 - uW) + 0.00055;
         }
+        const thick = (q.role === 'nose_fold' ? 0.00105 : 0.00085) * (0.45 + 0.55 * Math.sin(clamp(u, 0.05, 0.95) * Math.PI));
+        return toGL(gx, gy, gz + dzCenter + sideMul * thick, sf);
+      }
 
-        // 4. Inner 18-Blade Counter-Rotating Recessed Darker Rigid Iris Ring (C_18)
-        drawRigidIrisRing(INNER_RING, cx, cy, wellR, innerPhi);
+      const B2_MESH = (() => {
+        const faces = [];
+        const creases = [];
+        for (const q of B2_QUADS) {
+          const nc = q.role === 'wing' ? 4 : 3;
+          const ns = q.role === 'wing' ? 2 : 1;
+          for (let ic = 0; ic < nc; ic++) {
+            const u0 = ic / nc, u1 = (ic + 1) / nc, uMid = 0.5 * (u0 + u1);
+            for (let is = 0; is < ns; is++) {
+              const v0 = is / ns, v1 = (is + 1) / ns, vMid = 0.5 * (v0 + v1);
+              const sf = q.span0 + (q.span1 - q.span0) * vMid;
+              const layerShade = Math.max(0.82, 1.0 - 0.022 * Math.min(q.layers, 8));
+              const chordWeight = q.role === 'wing' ? (0.76 + 0.24 * Math.sin(Math.pow(clamp(uMid, 0.02, 0.98), 0.7) * Math.PI)) : 0.55;
+              const roleScale = q.role === 'nose_fold' ? 0.88 : 1.0;
+              const load = clamp((1 - 0.54 * sf) * chordWeight * 0.72 * roleScale, 0, 1);
 
-        // 5. Outer 10-Blade Sunlit Porcelain Rigid Iris Ring (C_10)
-        drawRigidIrisRing(OUTER_RING, cx, cy, wellR, outerPhi);
+              const t00 = evalB2QuadPoint(q, u0, v0, 1);
+              const t10 = evalB2QuadPoint(q, u1, v0, 1);
+              const t11 = evalB2QuadPoint(q, u1, v1, 1);
+              const t01 = evalB2QuadPoint(q, u0, v1, 1);
+              const nTop = unit3(cross3(sub3(t10, t00), sub3(t11, t00)));
+              const topN = nTop[1] < 0 ? sc3(nTop, -1) : nTop;
 
-        // 6. Volumetric Vapor Plumes & Condensing Italic "enter"
-        if (vEase > 0.015 && !entering) {
-          ctx.save();
-          for (const puff of VAPOR_PUFFS) {
-            const t = (vaporClock * puff.speed + puff.seed) % 3.4;
-            const life = Math.sin((t / 3.4) * Math.PI);
-            const riseY = (0.34 - t * 0.21) * wellR;
-            const swayX = Math.sin(vaporClock * 0.85 + puff.seed) * wellR * 0.11 * puff.drift;
-            const px = cx + Math.cos(puff.angle) * puff.radius * wellR + swayX;
-            const py = cy + Math.sin(puff.angle) * puff.radius * wellR * 0.55 + riseY;
-            const pr = wellR * puff.size * (0.76 + vEase * 0.44);
-            const alpha = life * vEase * 0.20;
-            if (alpha > 0.005) {
-              const g = ctx.createRadialGradient(px, py, 0, px, py, pr);
-              g.addColorStop(0, `rgba(255, 254, 250, ${alpha.toFixed(3)})`);
-              g.addColorStop(0.6, `rgba(255, 254, 250, ${(alpha * 0.44).toFixed(3)})`);
-              g.addColorStop(1, 'rgba(255, 254, 250, 0)');
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(px, py, pr, 0, Math.PI * 2);
-              ctx.fill();
+              faces.push({ pts: [t00, t10, t11, t01], n: topN, load, layerShade, role: q.role });
+
+              const b00 = evalB2QuadPoint(q, u0, v0, -1);
+              const b10 = evalB2QuadPoint(q, u1, v0, -1);
+              const b11 = evalB2QuadPoint(q, u1, v1, -1);
+              const b01 = evalB2QuadPoint(q, u0, v1, -1);
+              faces.push({ pts: [b00, b01, b11, b10], n: sc3(topN, -1), load, layerShade: layerShade * 0.86, role: q.role });
+
+              if (ic === 0) faces.push({ pts: [t00, t01, b01, b00], n: unit3(cross3(sub3(t01, t00), sub3(b01, t00))), load, layerShade: layerShade * 0.80, role: q.role });
+              if (ic === nc - 1) faces.push({ pts: [t10, b10, b11, t11], n: unit3(cross3(sub3(b10, t10), sub3(b11, t10))), load, layerShade: layerShade * 0.78, role: q.role });
             }
           }
 
-          const driftY = (1 - vEase) * 14 + Math.sin(vaporClock * 1.1) * (1.8 + (1 - vEase) * 2.4);
-          const driftX = Math.cos(vaporClock * 0.78) * (1.1 + (1 - vEase) * 1.8);
-          const wordSize = Math.max(18, wellR * 0.25);
-          const fontStr = `italic 400 ${wordSize.toFixed(1)}px "Iowan Old Style", "Palatino Linotype", Georgia, serif`;
-          const trackingPx = 3.0 + vEase * 3.4;
+          for (let ic = 0; ic < nc; ic++) {
+            const u0 = ic / nc, u1 = (ic + 1) / nc;
+            creases.push([evalB2QuadPoint(q, u0, 0, 1.15), evalB2QuadPoint(q, u1, 0, 1.15)]);
+            creases.push([evalB2QuadPoint(q, u0, 1, 1.15), evalB2QuadPoint(q, u1, 1, 1.15)]);
+          }
+          creases.push([evalB2QuadPoint(q, 0, 0, 1.15), evalB2QuadPoint(q, 0, 1, 1.15)]);
+          creases.push([evalB2QuadPoint(q, 1, 0, 1.15), evalB2QuadPoint(q, 1, 1, 1.15)]);
+        }
+        return { faces, creases };
+      })();
 
-          const drawVaporWord = (x, y, alpha, blurPx, shadowBlurPx) => {
-            ctx.save();
-            ctx.font = fontStr;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            if ('filter' in ctx && blurPx > 0.2) {
-              ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
-            }
-            ctx.fillStyle = `rgba(255, 254, 250, ${alpha.toFixed(3)})`;
-            ctx.shadowColor = `rgba(26, 23, 19, ${(alpha * 0.65).toFixed(3)})`;
-            ctx.shadowBlur = shadowBlurPx;
-            const letters = 'enter'.split('');
-            const widths = letters.map((ch) => ctx.measureText(ch).width);
-            const totalW = widths.reduce((a, b) => a + b, 0) + trackingPx * (letters.length - 1);
-            let curX = x - totalW / 2;
-            for (let i = 0; i < letters.length; i++) {
-              const lx = curX + widths[i] / 2;
-              const microY = Math.sin(vaporClock * 1.5 + i * 0.9) * (1 - vEase * 0.65) * 2.0;
-              ctx.fillText(letters[i], lx, y + microY);
-              curX += widths[i] + trackingPx;
-            }
-            ctx.restore();
-          };
+      const STREAM_Y_FRACS = [-1.02, -0.78, -0.48, -0.20, 0.0, 0.20, 0.48, 0.78, 1.02];
 
-          drawVaporWord(cx - driftX * 1.3, cy + driftY - 4.5, vEase * 0.42, (1 - vEase) * 8 + 4.2, 18);
-          drawVaporWord(cx + driftX, cy + driftY, vEase * 0.96, (1 - vEase) * 5.2 + 0.3, 12);
-          ctx.restore();
+      function buildStreamlines(alphaRad) {
+        const cl = 0.476;
+        const inducedSlope = 0.055;
+        const xStartW = 0.120;
+        const xEndW = -0.105;
+        const softPos = (t) => 0.5 * (t + Math.sqrt(t * t + 0.025));
+        const out = [];
+
+        for (let ci = 0; ci < STREAM_Y_FRACS.length; ci++) {
+          const yf = STREAM_Y_FRACS[ci];
+          const absY = Math.min(1, Math.abs(yf));
+          const gy = yf * B2_HALF_SPAN;
+          const isTip = Math.abs(yf) > 0.92;
+          const nSegs = isTip ? 64 : 38;
+          const sec = sampleB2Section(absY);
+          const zLevels = isTip ? [0.002] : [-0.013, 0.014];
+
+          const leW = pitchBodyToWindGL(toGL(sec.xLe, gy, 0, absY), alphaRad);
+          const teW = pitchBodyToWindGL(toGL(sec.xTe, gy, 0.001, absY), alphaRad);
+          const chordW = Math.max(0.018, leW[0] - teW[0]);
+          const tipAnchorW = isTip
+            ? pitchBodyToWindGL(toGL(sec.xLe + 0.24 * sec.chord, gy, 0.0015, 1.0), alphaRad)
+            : null;
+
+          for (const zBase of zLevels) {
+            const pts = [];
+            const vNorms = [];
+            const tRamp0 = (leW[0] - xStartW) / chordW;
+            const rawSWing0 = softPos(tRamp0) - softPos(tRamp0 - 1.0);
+            const wake0 = softPos(tRamp0 - 1.0);
+            const upwash0 = 0.0055 * cl * Math.exp(-Math.pow((tRamp0 + 0.08) / 0.28, 2));
+            const yInit = leW[1] + zBase;
+
+            for (let s = 0; s <= nSegs; s++) {
+              const u = s / nSegs;
+              const xw = xStartW + u * (xEndW - xStartW);
+              let yw;
+              let zw = gy;
+              let vNorm = 1.0;
+
+              if (!isTip) {
+                const inletT = clamp(u / 0.14, 0, 1);
+                const inletFade = inletT * inletT * (3 - 2 * inletT);
+                const tRamp = (leW[0] - xw) / chordW;
+                const sWing = clamp((softPos(tRamp) - softPos(tRamp - 1.0)) - rawSWing0, -0.05, 1.15);
+                const overWing = Math.exp(-Math.pow((tRamp - 0.48) / 0.50, 2));
+                const upwash = 0.0055 * cl * Math.exp(-Math.pow((tRamp + 0.08) / 0.28, 2)) - upwash0;
+                const bow = (zBase > 0 ? 0.0085 : -0.0055) * overWing;
+                const wakeDist = Math.max(0, softPos(tRamp - 1.0) - wake0) * chordW;
+
+                yw = yInit + inletFade * (sWing * (teW[1] - leW[1]) + upwash + bow - wakeDist * inducedSlope);
+
+                if (zBase > 0 && absY < 0.25 && tRamp > 0 && tRamp < 0.95) {
+                  yw += 0.009 * (1 - absY / 0.25) * Math.sin(tRamp * Math.PI);
+                }
+                vNorm += (zBase > 0 ? 0.28 : -0.14) * overWing;
+              } else {
+                yw = tipAnchorW[1];
+                if (xw < tipAnchorW[0]) {
+                  const aft = tipAnchorW[0] - xw;
+                  const aftFrac = aft / B2_LENGTH;
+                  yw -= aft * 0.035;
+                  const swirlSign = Math.sign(yf);
+                  const swirl = aftFrac * 10.5 * swirlSign;
+                  const ramp = Math.min(1, aftFrac * 1.45);
+                  const rad = 0.0135 * ramp * ramp * (3 - 2 * ramp);
+                  zw += Math.cos(swirl) * rad;
+                  yw += Math.sin(swirl) * rad;
+                  vNorm += 0.22;
+                }
+              }
+
+              pts.push([xw, yw, zw]);
+              vNorms.push(vNorm);
+            }
+            out.push({ ci, zBase, isTip, pts, vNorms });
+          }
+        }
+        return out;
+      }
+
+      // Swiss Monograph tunnel palette, framed cleanly for a 1/3-width card
+      const SWISS = {
+        bg: '#f1efe9',
+        chamberEdge: [70, 66, 60],
+        chamberAlpha: 0.20,
+        floorAlpha: 0.11,
+        crease: [28, 26, 24],
+        creaseAlpha: 0.62,
+        flowSlow: [110, 114, 120],
+        flowFast: [217, 56, 30],
+        dartColor: [217, 56, 30],
+        flowAlphaUpper: 0.46,
+        flowAlphaLower: 0.22,
+        flowAlphaTip: 0.50,
+        theta: 0.60,
+        phi: 0.94,
+        radius: 0.365,
+        fovDeg: 35,
+      };
+
+      const canvas = document.getElementById('b2-canvas');
+      const stage = canvas.parentElement;
+      const keyDir = unit3([0.45, 0.85, 0.55]);
+      const fillDir = unit3([-0.55, -0.45, -0.55]);
+
+      function render(simTime, orbitOffset) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 8 || rect.height < 8) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(2, Math.round(rect.width * dpr));
+        const h = Math.max(2, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
         }
 
-        // Subtle recessed inner well shadow & optical glass glint
-        const wellShadow = ctx.createRadialGradient(cx, cy, wellR * 0.78, cx, cy, wellR);
-        wellShadow.addColorStop(0, 'rgba(34, 30, 24, 0)');
-        wellShadow.addColorStop(1, 'rgba(34, 30, 24, 0.22)');
-        ctx.fillStyle = wellShadow;
-        ctx.fillRect(cx - wellR, cy - wellR, wellR * 2, wellR * 2);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = SWISS.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const alphaDeg = 7.5 + 1.0 * Math.sin(simTime * 0.55);
+        const alphaRad = (alphaDeg * Math.PI) / 180;
+        const theta = SWISS.theta + 0.14 * Math.sin(simTime * 0.34) + orbitOffset.dTheta;
+        const phi = clamp(SWISS.phi + 0.03 * Math.cos(simTime * 0.27) + orbitOffset.dPhi, 0.52, 1.48);
+
+        const eye = [
+          SWISS.radius * Math.sin(phi) * Math.cos(theta),
+          SWISS.radius * Math.cos(phi),
+          SWISS.radius * Math.sin(phi) * Math.sin(theta),
+        ];
+        const vp = m4Mul(
+          m4Perspective((SWISS.fovDeg * Math.PI) / 180, w / Math.max(1, h), 0.02, 10),
+          m4LookAt(eye, [0, 0, 0], [0, 1, 0])
+        );
+
+        const proj = (pt) => {
+          const x = pt[0], y = pt[1], z = pt[2];
+          const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12];
+          const cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+          const cz = vp[2] * x + vp[6] * y + vp[10] * z + vp[14];
+          const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+          if (cw <= 0.005) return null;
+          return [(cx / cw * 0.5 + 0.5) * w, (0.5 - cy / cw * 0.5) * h, cz / cw];
+        };
+
+        const strokeScale = clamp(rect.width / 400, 0.72, 1.15);
+
+        // Wind-tunnel chamber wireframe
         ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(cx, cy, wellR * 0.82, -Math.PI * 0.82, -Math.PI * 0.34);
-        ctx.stroke();
-
-        ctx.restore(); // End inner aperture well clip
-
-        // Hairline bezel ring around well
-        ctx.strokeStyle = 'rgba(176, 169, 156, 0.82)';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, wellR, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Blossom veil transition into the dark Multiverse gallery (#242629)
-        if (entering && bloomProgress > 0) {
-          const maxR = Math.hypot(cw, ch);
-          const curR = wellR * 0.4 + bloomProgress * maxR * 1.15;
-          const veil = ctx.createRadialGradient(cx, cy, curR * 0.2, cx, cy, curR);
-          veil.addColorStop(0, `rgba(36, 38, 41, ${Math.min(1, bloomProgress * 1.25).toFixed(3)})`);
-          veil.addColorStop(0.68, `rgba(235, 230, 221, ${(0.92 * Math.min(1, bloomProgress * 1.3)).toFixed(3)})`);
-          veil.addColorStop(1, 'rgba(235, 230, 221, 0)');
-          ctx.fillStyle = veil;
+        for (const seg of CHAMBER_LINES) {
+          const p0 = proj(seg.a);
+          const p1 = proj(seg.b);
+          if (!p0 || !p1) continue;
           ctx.beginPath();
-          ctx.arc(cx, cy, curR, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo(p1[0], p1[1]);
+          ctx.lineWidth = (seg.floor ? 0.75 : 0.95) * dpr;
+          ctx.strokeStyle = rgbaStr(SWISS.chamberEdge, seg.floor ? SWISS.floorAlpha : SWISS.chamberAlpha);
+          ctx.stroke();
         }
 
-        ctx.restore();
-        requestAnimationFrame(render);
+        const prims = [];
+
+        for (const f of B2_MESH.faces) {
+          const pp = f.pts.map((pt) => proj(pitchBodyToWindGL(pt, alphaRad)));
+          if (pp.some((p) => !p)) continue;
+          const zAvg = (pp[0][2] + pp[1][2] + pp[2][2] + pp[3][2]) * 0.25;
+          const nn = pitchBodyToWindGL(f.n, alphaRad);
+          const d1 = Math.max(0, dot3(nn, keyDir));
+          const d2 = Math.max(0, dot3(nn, fillDir));
+          const hm = 0.5 + 0.5 * nn[1];
+          const ls = f.layerShade;
+          const base = f.role === 'nose_fold'
+            ? [218 * ls, 214 * ls, 205 * ls]
+            : [(244 - 22 * f.load) * ls, (242 - 22 * f.load) * ls, (236 - 24 * f.load) * ls];
+          const shade = 0.48 + 0.18 * hm + 0.40 * d1 + 0.16 * d2;
+
+          prims.push({
+            kind: 'f',
+            z: zAvg,
+            pts: pp,
+            fill: rgbaStr([base[0] * shade, base[1] * shade, base[2] * shade], 1.0),
+          });
+        }
+
+        for (const [a, b] of B2_MESH.creases) {
+          const p0 = proj(pitchBodyToWindGL(a, alphaRad));
+          const p1 = proj(pitchBodyToWindGL(b, alphaRad));
+          if (!p0 || !p1) continue;
+          prims.push({
+            kind: 'l',
+            z: 0.5 * (p0[2] + p1[2]) - 0.0005,
+            p0,
+            p1,
+            w: 0.95 * strokeScale * dpr,
+            col: rgbaStr(SWISS.crease, SWISS.creaseAlpha),
+          });
+        }
+
+        const streams = buildStreamlines(alphaRad);
+        const flowRate = 0.22;
+        for (const st of streams) {
+          const baseAlpha = st.isTip ? SWISS.flowAlphaTip : (st.zBase > 0 ? SWISS.flowAlphaUpper : SWISS.flowAlphaLower);
+          const pProj = st.pts.map(proj);
+          for (let i = 0; i < pProj.length - 1; i++) {
+            const p0 = pProj[i];
+            const p1 = pProj[i + 1];
+            if (!p0 || !p1) continue;
+            const vT = clamp((st.vNorms[i] - 0.85) / 0.45, 0, 1);
+            const col = lerpColor(SWISS.flowSlow, SWISS.flowFast, vT);
+            prims.push({
+              kind: 'l',
+              z: 0.5 * (p0[2] + p1[2]),
+              p0,
+              p1,
+              w: (st.isTip ? 1.15 : (st.zBase > 0 ? 1.05 : 0.85)) * strokeScale * dpr,
+              col: rgbaStr(col, baseAlpha),
+            });
+          }
+
+          const nPts = st.pts.length;
+          for (let pulse = 0; pulse < 2; pulse++) {
+            const ph = (simTime * flowRate + st.ci * 0.13 + (st.zBase > 0 ? 0 : 0.37) + pulse * 0.5) % 1;
+            const fIdx = ph * (nPts - 3);
+            const i0 = Math.floor(fIdx);
+            const frac = fIdx - i0;
+            const pA = st.pts[i0], pB = st.pts[i0 + 1], pC = st.pts[i0 + 2];
+            const head3 = [
+              pB[0] + (pC[0] - pB[0]) * frac,
+              pB[1] + (pC[1] - pB[1]) * frac,
+              pB[2] + (pC[2] - pB[2]) * frac,
+            ];
+            const tail3 = [
+              pA[0] + (pB[0] - pA[0]) * frac,
+              pA[1] + (pB[1] - pA[1]) * frac,
+              pA[2] + (pB[2] - pA[2]) * frac,
+            ];
+            const dir = sub3(head3, tail3);
+            const dLen = Math.max(1e-5, norm3(dir));
+            const back3 = sub3(head3, sc3(dir, Math.max(dLen * 1.15, 0.0115) / dLen));
+            const phd = proj(head3);
+            const pbk = proj(back3);
+            if (!phd || !pbk) continue;
+            const sx = phd[0] - pbk[0];
+            const sy = phd[1] - pbk[1];
+            const sLen = Math.hypot(sx, sy);
+            if (sLen < 0.8) continue;
+            const halfW = 1.95 * strokeScale * dpr;
+            const nx = (-sy / sLen) * halfW;
+            const ny = (sx / sLen) * halfW;
+            prims.push({
+              kind: 'd',
+              z: 0.5 * (phd[2] + pbk[2]) - 0.0002,
+              head: phd,
+              l: [pbk[0] + nx, pbk[1] + ny],
+              r: [pbk[0] - nx, pbk[1] - ny],
+              col: rgbaStr(SWISS.dartColor, st.isTip ? 0.80 : (st.zBase > 0 ? 0.78 : 0.44)),
+            });
+          }
+        }
+
+        prims.sort((a, b) => b.z - a.z);
+
+        for (const p of prims) {
+          if (p.kind === 'f') {
+            ctx.beginPath();
+            ctx.moveTo(p.pts[0][0], p.pts[0][1]);
+            ctx.lineTo(p.pts[1][0], p.pts[1][1]);
+            ctx.lineTo(p.pts[2][0], p.pts[2][1]);
+            ctx.lineTo(p.pts[3][0], p.pts[3][1]);
+            ctx.closePath();
+            ctx.fillStyle = p.fill;
+            ctx.fill();
+            ctx.lineWidth = 0.6;
+            ctx.strokeStyle = p.fill;
+            ctx.stroke();
+          } else if (p.kind === 'l') {
+            ctx.beginPath();
+            ctx.moveTo(p.p0[0], p.p0[1]);
+            ctx.lineTo(p.p1[0], p.p1[1]);
+            ctx.lineWidth = p.w;
+            ctx.strokeStyle = p.col;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(p.head[0], p.head[1]);
+            ctx.lineTo(p.l[0], p.l[1]);
+            ctx.lineTo(p.r[0], p.r[1]);
+            ctx.closePath();
+            ctx.fillStyle = p.col;
+            ctx.fill();
+          }
+        }
       }
 
-      requestAnimationFrame(render);
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const paused = prefersReduced;
+      let simTime = 1.6;
+      let lastMs = 0;
+      let orbitOffset = { dTheta: 0, dPhi: 0 };
+      let dragging = false;
+      let lx = 0, ly = 0;
+
+      stage.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lx = e.clientX;
+        ly = e.clientY;
+        stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        orbitOffset.dTheta += (e.clientX - lx) * 0.008;
+        orbitOffset.dPhi = clamp(orbitOffset.dPhi - (e.clientY - ly) * 0.006, -0.45, 0.35);
+        lx = e.clientX;
+        ly = e.clientY;
+        if (paused) render(simTime, orbitOffset);
+      });
+      const stopDrag = () => { dragging = false; };
+      stage.addEventListener('pointerup', stopDrag);
+      stage.addEventListener('pointercancel', stopDrag);
+
+      const ro = new ResizeObserver(() => render(simTime, orbitOffset));
+      ro.observe(stage);
+
+      render(simTime, orbitOffset);
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = lastMs ? clamp((now - lastMs) / 1000, 0.004, 0.05) : 0.016;
+        lastMs = now;
+        if (!paused) {
+          simTime += dt;
+          render(simTime, orbitOffset);
+        }
+      }
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
