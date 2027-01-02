@@ -14,6 +14,7 @@ body {
   --rule: #d6d3cb;
   --accent: #d9381e;
   --tunnel: #f1efe9;
+  --card-radius: 16px;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -47,9 +48,13 @@ body {
 
 .brand-mark {
   display: block;
-  block-size: 1.05em;
+  block-size: 1.35em;
   inline-size: auto;
   flex-shrink: 0;
+}
+
+.brand-mark[hidden] {
+  display: none;
 }
 
 .projects {
@@ -72,12 +77,26 @@ body {
 }
 
 .project-card {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--rule);
-  background: #060a14;
+  border-radius: var(--card-radius);
+  corner-shape: squircle;
+  background: var(--bg);
   overflow: clip;
 }
 
-.project-card-isomap {
+@supports (corner-shape: squircle) {
+  .project-card {
+    --card-radius: 22px;
+  }
+}
+
+.tunnel-stage {
+  background: #060a14;
+}
+
+.isomap-stage {
   background: #e8eef3;
 }
 
@@ -104,6 +123,7 @@ body {
 }
 
 .project-footer {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,6 +184,7 @@ body {
 .project-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+  border-radius: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
